@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>True FBB Nationwide Network Topology (2-Plane)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e293b;
+  --surface3: #273549;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.32);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --cyan: #06b6d4;
+  --blue: #3b82f6;
+  --indigo: #6366f1;
+  --purple: #a855f7;
+  --teal: #14b8a6;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --canvas-bg: #0f172a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+/* ── Top Sticky Command Bar ─────────────────────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(11, 17, 32, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 22px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.brand-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--cyan), var(--indigo));
+  display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #fff;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+}
+.brand-title { font-family: 'Outfit', 'Noto Sans Thai', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+
+/* ── 2-Plane Switcher ───────────────────────────────────────────────────── */
+.plane-switch {
+  display: inline-flex; background: var(--surface2); border: 1px solid var(--border-strong);
+  border-radius: 10px; padding: 3px; gap: 4px;
+}
+.plane-btn {
+  border: none; background: transparent; color: var(--muted);
+  padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px;
+  font-family: inherit;
+}
+.plane-btn:hover { color: var(--text); }
+.plane-btn.active.p-all {
+  background: linear-gradient(135deg, #2563eb, #6366f1); color: #fff;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+}
+.plane-btn.active.p-olt {
+  background: linear-gradient(135deg, #059669, #06b6d4); color: #fff;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+}
+
+/* ── Global Quick-Jump Search ───────────────────────────────────────────── */
+.search-wrap { position: relative; min-width: 280px; flex: 1; max-width: 420px; }
+.search-input {
+  width: 100%; padding: 8px 14px 8px 34px; border-radius: 9px;
+  border: 1px solid var(--border-strong); background: var(--surface2); color: var(--text);
+  font-size: 13px; font-family: inherit; outline: none; transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--cyan); }
+.search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; pointer-events: none; }
+.search-dd {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.6); max-height: 420px; overflow-y: auto;
+  display: none; z-index: 200;
+}
+.search-dd.open { display: block; }
+.s-item {
+  padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border-bottom: 1px solid var(--border); cursor: pointer; font-size: 12.5px;
+}
+.s-item:hover { background: var(--surface2); }
+.s-item .meta { font-size: 11px; color: var(--muted); }
+
+/* ── Main Container ─────────────────────────────────────────────────────── */
+.container { max-width: 1620px; margin: 0 auto; padding: 18px 22px 40px; }
+.hidden { display: none !important; }
+
+/* ── Area Tabs & Cascading Filter Panel ─────────────────────────────────── */
+.area-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 14px;
+}
+.area-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.area-tab {
+  padding: 8px 18px; border-radius: 9px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--muted); font-weight: 700; font-size: 13px;
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.area-tab:hover { color: var(--text); border-color: var(--cyan); }
+.area-tab.active {
+  background: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: var(--cyan);
+}
+.asof-pill {
+  font-size: 11.5px; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px;
+}
+
+/* ── KPI Row ────────────────────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 10px; margin-bottom: 16px;
+}
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  padding: 12px 14px; cursor: pointer; transition: all 0.15s; position: relative; overflow: hidden;
+}
+.kpi-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.kpi-card.active-tier { border-color: var(--cyan); background: rgba(6, 182, 212, 0.08); }
+.kpi-card .k-lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi-card .k-val { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; margin-top: 2px; }
+.kpi-card .k-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+/* ── Cascading Drill-Down Filter Card ───────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; margin-bottom: 16px;
+}
+.card-title {
+  font-size: 14px; font-weight: 700; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.cascade-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px; align-items: end;
+}
+.field label {
+  display: block; font-size: 11px; font-weight: 600; color: var(--muted);
+  margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.field select, .field input {
+  width: 100%; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--border-strong); background: var(--surface2); color: var(--text);
+  font-size: 12.5px; font-family: inherit; outline: none;
+}
+.field select:focus, .field input:focus { border-color: var(--cyan); }
+.btn {
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong);
+  background: var(--surface2); color: var(--text); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover { background: var(--surface3); border-color: var(--cyan); }
+.btn-primary {
+  background: linear-gradient(135deg, #06b6d4, #2563eb); border: none; color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-export {
+  background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff;
+}
+.btn-export:hover { filter: brightness(1.08); }
+
+/* ── Tier Pills ─────────────────────────────────────────────────────────── */
+.tier-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.t-pill {
+  padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border-strong); background: var(--surface2); color: var(--muted);
+  cursor: pointer; transition: all 0.15s;
+}
+.t-pill:hover { color: var(--text); }
+.t-pill.active { background: var(--cyan); color: #042f2e; border-color: var(--cyan); }
+
+/* ── Badges ─────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+}
+.b-AGN, .b-RN { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+.b-AN, .b-PN  { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+.b-DN, .b-Sub-AN { background: rgba(20, 184, 166, 0.2); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.4); }
+.b-CPE { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+.b-OLT { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+.b-BMA { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+.b-UPC { background: rgba(6, 182, 212, 0.16); color: #67e8f9; }
+
+/* ── Directory Table ────────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table.dir-table {
+  width: 100%; border-collapse: collapse; font-size: 12.5px;
+}
+table.dir-table th, table.dir-table td {
+  padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left;
+}
+table.dir-table th {
+  background: var(--surface2); color: var(--muted); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; user-select: none;
+  white-space: nowrap;
+}
+table.dir-table th:hover { color: var(--text); }
+table.dir-table tbody tr { cursor: pointer; transition: background 0.12s; }
+table.dir-table tbody tr:hover { background: rgba(6, 182, 212, 0.09); }
+.site-link { color: #67e8f9; font-weight: 700; text-decoration: none; }
+.site-link:hover { text-decoration: underline; }
+.pager {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  margin-top: 12px; font-size: 12px; color: var(--muted);
+}
+
+/* ── VIEW 2: SITE TOPOLOGY VIEW ─────────────────────────────────────────── */
+.breadcrumb-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px 14px; margin-bottom: 14px;
+}
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.crumb {
+  padding: 4px 10px; border-radius: 7px; background: var(--surface2);
+  color: #cbd5e1; cursor: pointer; font-weight: 600; transition: all 0.15s;
+}
+.crumb:hover { background: var(--surface3); color: #fff; }
+.crumb.current { background: rgba(6, 182, 212, 0.2); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.4); }
+.crumb-sep { color: var(--muted); font-size: 12px; }
+
+.topo-layout {
+  display: grid; grid-template-columns: 1fr 370px; gap: 14px; align-items: start;
+}
+@media (max-width: 1180px) { .topo-layout { grid-template-columns: 1fr; } }
+
+.canvas-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.canvas-toolbar {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(30, 41, 59, 0.5);
+}
+.canvas-viewport {
+  position: relative; width: 100%; height: 680px; background: #F8FAFC;
+  background-image: radial-gradient(#CBD5E1 0.9px, transparent 0.9px);
+  background-size: 20px 20px;
+  overflow: hidden; cursor: grab; user-select: none;
+}
+.canvas-viewport:active { cursor: grabbing; }
+.canvas-viewport svg { width: 100%; height: 100%; display: block; }
+.svg-node { cursor: pointer; }
+.svg-node rect.card-bg { transition: filter 0.15s, stroke-width 0.15s; }
+.svg-node:hover rect.card-bg { filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.2)); }
+.svg-node.selected rect.card-bg { stroke: #0284C7 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 0 3px rgba(2,132,199,0.28)); }
+
+.inspector {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 15px; max-height: 730px; overflow-y: auto;
+}
+.inspector h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
+.ins-title { font-size: 16px; font-weight: 800; color: #67e8f9; word-break: break-all; margin-bottom: 6px; }
+.kv { display: grid; grid-template-columns: 102px 1fr; gap: 5px 8px; font-size: 12.5px; margin: 10px 0; }
+.kv .k { color: var(--muted); font-size: 11.5px; }
+.kv .v { font-weight: 500; word-break: break-word; }
+
+table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; }
+table.mini-tbl th, table.mini-tbl td { padding: 5px 6px; border: 1px solid var(--border); text-align: left; }
+table.mini-tbl th { background: var(--surface2); color: var(--muted); font-size: 10.5px; }
+table.mini-tbl tr.click-row { cursor: pointer; }
+table.mini-tbl tr.click-row:hover { background: rgba(6, 182, 212, 0.12); }
+
+.rings-drawer {
+  margin-top: 14px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px;
+}
+.rings-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 10px; margin-top: 10px;
+}
+.ring-box {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 10px;
+}
+.ring-box .rh {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 700; margin-bottom: 6px;
+}
+.cpe-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 4px 5px; border-top: 1px dashed var(--border); font-size: 11.5px;
+  cursor: pointer; border-radius: 4px;
+}
+.cpe-row:hover { background: rgba(6, 182, 212, 0.14); }
+
+.legend-bar {
+  padding: 9px 14px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--muted);
+  background: rgba(15, 23, 42, 0.65);
+}
+.legend-bar span { display: inline-flex; align-items: center; gap: 6px; }
+.ldot { width: 11px; height: 11px; border-radius: 3px; }
+.loading-overlay {
+  position: absolute; inset: 0; background: rgba(11, 17, 32, 0.78);
+  display: none; place-items: center; font-size: 14px; font-weight: 600; color: #67e8f9; z-index: 20;
+}
+.loading-overlay.show { display: grid; }
+</style>
+</head>
+<body>
+
+<!-- ── TOP COMMAND BAR ──────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="brand" onclick="goExplorer()">
+    <div class="brand-icon">⚡</div>
+    <div>
+      <div class="brand-title">True FBB Network Topology</div>
+      <div class="brand-sub">Nationwide BMA &amp; UPC Multi-Tier Explorer</div>
+    </div>
+  </div>
+
+  <!-- 2-PLANE SWITCHER -->
+  <div class="plane-switch" role="tablist" aria-label="Plane Selector">
+    <button class="plane-btn p-all" id="btn-plane-all" onclick="setPlane('all')">
+      🌐 Plane 1: All Technologies
+    </button>
+    <button class="plane-btn p-olt active" id="btn-plane-olt" onclick="setPlane('olt')">
+      🎯 Plane 2: OLT &amp; SW Uplink Only
+    </button>
+  </div>
+
+  <!-- GLOBAL QUICK-JUMP SEARCH -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="globalSearch" class="search-input"
+           placeholder="ค้นหา Site / OLT / CPE / DN / PN / AN / AGN / IP เพื่อเด้งไปทันที..."
+           autocomplete="off">
+    <div id="searchDropdown" class="search-dd"></div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- VIEW 1: NATIONWIDE EXPLORER & CASCADING DRILL-DOWN                   -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <section id="view-explorer">
+    <div class="area-bar">
+      <div class="area-tabs">
+        <button class="area-tab active" id="area-ALL" onclick="setArea('ALL')">🇹🇭 All Nationwide</button>
+        <button class="area-tab" id="area-BMA" onclick="setArea('BMA')">🏙️ BMA (AGN → AN → Sub-AN → CPE → OLT)</button>
+        <button class="area-tab" id="area-UPC" onclick="setArea('UPC')">🗺️ UPC (RN → PN → DN → CPE → OLT)</button>
+      </div>
+      <div class="asof-pill" id="meta-asof">กำลังโหลดข้อมูล...</div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <!-- CASCADING HIERARCHY DRILL-DOWN -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧭 เลือกลำดับโครงข่าย (Cascading Drill-Down: BMA / UPC → AGN / RN → AN / PN → DN → CPE)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="resetFilters()">↺ รีเซ็ตตัวกรอง</button>
+          <button class="btn btn-primary" id="btn-jump-selected" onclick="jumpToDropdownSelection()">🚀 เปิดผัง Topology ของ Site ที่เลือก</button>
+        </div>
+      </div>
+
+      <div class="cascade-grid">
+        <div class="field">
+          <label id="lbl-top">1. AGN / RN</label>
+          <select id="sel-agn" onchange="onSelectAgn()"><option value="">— ทั้งหมด —</option></select>
+        </div>
+        <div class="field">
+          <label id="lbl-mid">2. AN / PN</label>
+          <select id="sel-an" onchange="onSelectAn()"><option value="">— ทั้งหมด —</option></select>
+        </div>
+        <div class="field">
+          <label id="lbl-dn">3. DN / Sub-AN</label>
+          <select id="sel-dn" onchange="onSelectDn()"><option value="">— ทั้งหมด —</option></select>
+        </div>
+        <div class="field">
+          <label>4. กรองชื่อ Site / IP ในตาราง</label>
+          <input type="text" id="tblFilter" placeholder="พิมพ์ชื่อ Site หรือ IP..." oninput="renderDirectoryTable(1)">
+        </div>
+      </div>
+
+      <div class="tier-pills" id="tier-pills"></div>
+    </div>
+
+    <!-- SITE DIRECTORY TABLE -->
+    <div class="card">
+      <div class="card-title">
+        <span id="dir-table-title">รายการ Site ทั้งหมด (คลิกแถวใดก็ได้เพื่อเด้งไปดู Network Topology ทันที)</span>
+        <button class="btn btn-export" onclick="exportDirectoryExcel()">📥 Export Excel</button>
+      </div>
+      <div class="table-wrap">
+        <table class="dir-table">
+          <thead>
+            <tr>
+              <th onclick="sortDir('a')">Area <span id="s-a"></span></th>
+              <th onclick="sortDir('t')">Tier <span id="s-t"></span></th>
+              <th onclick="sortDir('c')">Site / Device Name <span id="s-c"></span></th>
+              <th onclick="sortDir('agn')">AGN / RN <span id="s-agn"></span></th>
+              <th onclick="sortDir('an')">AN / PN <span id="s-an"></span></th>
+              <th onclick="sortDir('dn')">DN / Sub-AN <span id="s-dn"></span></th>
+              <th onclick="sortDir('ip')">IP Address <span id="s-ip"></span></th>
+              <th onclick="sortDir('m')">Model <span id="s-m"></span></th>
+              <th onclick="sortDir('ca')">CPE <span id="s-ca"></span></th>
+              <th onclick="sortDir('olt')">FTTH OLT <span id="s-olt"></span></th>
+              <th onclick="sortDir('onu')">ONU <span id="s-onu"></span></th>
+              <th>Topology</th>
+            </tr>
+          </thead>
+          <tbody id="dir-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="dir-pager"></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- VIEW 2: INTERACTIVE SITE NETWORK TOPOLOGY                            -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <section id="view-site" class="hidden">
+    <div class="breadcrumb-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn" onclick="goExplorer()">← กลับหน้า Dashboard</button>
+        <div class="crumbs" id="site-crumbs"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="site-mini-kpis"></div>
+    </div>
+
+    <div class="topo-layout">
+      <div class="canvas-panel">
+        <div class="canvas-toolbar">
+          <div>
+            <strong id="canvas-title" style="font-size:14px;">Topology</strong>
+            <span id="canvas-subtitle" style="font-size:12px;color:var(--muted);margin-left:8px;"></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" onclick="zoomCanvas(1.2)" title="Zoom In">＋</button>
+            <button class="btn" onclick="zoomCanvas(0.83)" title="Zoom Out">－</button>
+            <button class="btn" onclick="fitCanvas()" title="Fit to Screen">⊡ Fit</button>
+            <button class="btn btn-primary" onclick="exportTopologyPDF()" title="Export A3 Landscape Vector PDF">📄 Export PDF</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvas-viewport">
+          <div class="loading-overlay" id="canvas-loading">กำลังโหลดผัง Topology...</div>
+          <svg id="topo-svg" xmlns="http://www.w3.org/2000/svg">
+            <g id="svg-root"></g>
+          </svg>
+        </div>
+
+        <div class="legend-bar">
+          <span><i class="ldot" style="background:#0F172A"></i>CORE / AGN / RN</span>
+          <span><i class="ldot" style="background:#1D4ED8"></i>AN / PN</span>
+          <span><i class="ldot" style="background:#0F766E"></i>DN / Sub-AN</span>
+          <span><i class="ldot" style="background:#475569"></i>CPE</span>
+          <span><i class="ldot" style="background:#CC3311"></i>Huawei</span>
+          <span><i class="ldot" style="background:#004488"></i>ZTE</span>
+          <span><i class="ldot" style="background:#117766"></i>FiberHome</span>
+          <span><i class="ldot" style="background:#EE7733"></i>Raisecom</span>
+          <span><i class="ldot" style="background:#C49A28"></i>DASAN</span>
+          <span><i class="ldot" style="background:#882255"></i>Nokia</span>
+          <span><i class="ldot" style="background:#33BBEE"></i>GCOM</span>
+          <span style="margin-left:auto;color:#67e8f9;">💡 คลิก 1 ครั้ง = ดูพอร์ต • ดับเบิลคลิก = เด้งไป Site นั้น</span>
+        </div>
+      </div>
+
+      <aside class="inspector" id="inspector">
+        <h3>รายละเอียดอุปกรณ์ (Inspector)</h3>
+        <div id="inspector-body" style="color:var(--muted);font-size:12.5px;">คลิกที่อุปกรณ์ใดก็ได้ในผังเพื่อดูพอร์ตและข้อมูลเชิงลึก</div>
+      </aside>
+    </div>
+
+    <!-- RINGS / SUB-DEVICES SECTION BELOW CANVAS -->
+    <div class="rings-drawer hidden" id="rings-drawer">
+      <div class="card-title" style="margin-bottom:6px;">
+        <span id="rings-title">รายการ CPE Rings</span>
+        <button class="btn" onclick="toggleRingsBox()">ซ่อน / แสดง</button>
+      </div>
+      <div id="rings-grid" class="rings-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Data Scripts (work seamlessly on file:// AND http://) -->
+<script src="data/catalog.js"></script>
+<script src="data/cpe_index.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE & JSONP GROUP LOADER
+// ═══════════════════════════════════════════════════════════════════════════
+const STATE = {
+  plane: 'olt',        // 'all' (Plane 1) | 'olt' (Plane 2)
+  area: 'ALL',         // 'ALL' | 'BMA' | 'UPC'
+  tier: 'ALL',         // 'ALL' | 'AGN' | 'RN' | 'AN' | 'PN' | 'DN' | 'Sub-AN' | 'CPE' | 'OLT'
+  agn: '',
+  an: '',
+  dn: '',
+  sortCol: 'olt',
+  sortAsc: false,
+  page: 1,
+  pageSize: 60,
+  view: 'explorer',    // 'explorer' | 'site'
+  currentSite: null,   // { area, tier, code, gk, focusId }
+  currentGroup: null,
+  selectedNodeId: null,
+  tf: { x: 0, y: 0, k: 1 },
+  contentBounds: { w: 1100, h: 650 }
+};
+
+const GROUP_CACHE = {};
+const GROUP_WAITERS = {};
+
+window.__TOPO_GROUP_CB = function(gk, payload) {
+  GROUP_CACHE[gk] = payload;
+  if (GROUP_WAITERS[gk]) {
+    GROUP_WAITERS[gk].forEach(fn => fn(payload));
+    delete GROUP_WAITERS[gk];
+  }
+};
+
+function loadGroup(gk) {
+  return new Promise((resolve, reject) => {
+    if (GROUP_CACHE[gk]) return resolve(GROUP_CACHE[gk]);
+    if (!GROUP_WAITERS[gk]) GROUP_WAITERS[gk] = [];
+    GROUP_WAITERS[gk].push(resolve);
+    if (GROUP_WAITERS[gk].length === 1) {
+      const s = document.createElement('script');
+      s.src = `data/groups/${encodeURIComponent(gk)}.js`;
+      s.onerror = () => reject(new Error('Failed to load group: ' + gk));
+      document.head.appendChild(s);
+    }
+  });
+}
+
+// Lookup maps built once on startup
+let CATALOG = null;
+let CPE_INDEX = [];
+let SITE_BY_KEY = {};  // "AREA|TIER|CODE" -> site obj
+let OLT_BY_NAME = {};  // oltName -> olt array
+
+function initApp() {
+  CATALOG = window.__TOPO_CATALOG;
+  CPE_INDEX = window.__TOPO_CPE_INDEX || [];
+  if (!CATALOG) {
+    document.getElementById('meta-asof').textContent = 'ไม่พบ data/catalog.js';
+    return;
+  }
+  CATALOG.sites.forEach(s => { SITE_BY_KEY[`${s.a}|${s.t}|${s.c}`] = s; });
+  CATALOG.olts.forEach(o => { OLT_BY_NAME[o[0]] = o; });
+
+  document.getElementById('meta-asof').textContent =
+    `AS OF: ${CATALOG.meta.as_of}  •  Built ${CATALOG.meta.generated_at}`;
+
+  setupGlobalSearch();
+  setupCanvasPanZoom();
+
+  // Check URL Hash for direct site jump
+  window.addEventListener('hashchange', applyHashRoute);
+  if (location.hash && location.hash.length > 2) {
+    applyHashRoute();
+  } else {
+    renderExplorerAll();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PLANE & AREA CONTROLS
+// ═══════════════════════════════════════════════════════════════════════════
+function setPlane(plane) {
+  STATE.plane = plane;
+  document.getElementById('btn-plane-all').classList.toggle('active', plane === 'all');
+  document.getElementById('btn-plane-olt').classList.toggle('active', plane === 'olt');
+  if (STATE.view === 'site' && STATE.currentSite) {
+    updateHash(true);
+    renderSiteTopology();
+  } else {
+    renderExplorerAll();
+  }
+}
+
+function setArea(area) {
+  STATE.area = area;
+  STATE.agn = ''; STATE.an = ''; STATE.dn = ''; STATE.tier = 'ALL';
+  ['ALL', 'BMA', 'UPC'].forEach(a => {
+    document.getElementById('area-' + a).classList.toggle('active', a === area);
+  });
+  document.getElementById('lbl-top').textContent = area === 'BMA' ? '1. AGN (BMA)' : (area === 'UPC' ? '1. RN (UPC)' : '1. AGN / RN');
+  document.getElementById('lbl-mid').textContent = area === 'BMA' ? '2. AN (BMA)' : (area === 'UPC' ? '2. PN (UPC)' : '2. AN / PN');
+  document.getElementById('lbl-dn').textContent  = area === 'BMA' ? '3. Sub-AN / Grooming' : (area === 'UPC' ? '3. DN (UPC)' : '3. DN / Sub-AN');
+  renderExplorerAll();
+}
+
+function resetFilters() {
+  STATE.agn = ''; STATE.an = ''; STATE.dn = ''; STATE.tier = 'ALL';
+  document.getElementById('tblFilter').value = '';
+  renderExplorerAll();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// VIEW 1: EXPLORER RENDERING (KPIs, CASCADING DROPDOWNS, DIRECTORY TABLE)
+// ═══════════════════════════════════════════════════════════════════════════
+function renderExplorerAll() {
+  renderKPIs();
+  populateCascadeDropdowns();
+  renderTierPills();
+  renderDirectoryTable(1);
+}
+
+function renderKPIs() {
+  const k = CATALOG.kpis[STATE.area][STATE.plane];
+  const cards = [];
+  if (STATE.area !== 'UPC') cards.push({ tier: 'AGN', lbl: 'AGN (BMA)', val: k.AGN, color: '#c084fc' });
+  if (STATE.area !== 'BMA') cards.push({ tier: 'RN',  lbl: 'RN (UPC)',  val: k.RN,  color: '#c084fc' });
+  if (STATE.area !== 'UPC') cards.push({ tier: 'AN',  lbl: 'AN (BMA)',  val: k.AN,  color: '#60a5fa' });
+  if (STATE.area !== 'BMA') cards.push({ tier: 'PN',  lbl: 'PN (UPC)',  val: k.PN,  color: '#60a5fa' });
+  if (STATE.area !== 'BMA') cards.push({ tier: 'DN',  lbl: 'DN (UPC)',  val: k.DN,  color: '#2dd4bf' });
+  if (STATE.area !== 'UPC') cards.push({ tier: 'Sub-AN', lbl: 'Sub-AN', val: k.SubAN, color: '#2dd4bf' });
+  cards.push({ tier: 'CPE', lbl: STATE.plane === 'olt' ? 'CPE (มี OLT)' : 'CPE ทั้งหมด', val: k.CPE, color: '#cbd5e1' });
+  cards.push({ tier: 'OLT', lbl: STATE.plane === 'olt' ? 'FTTH OLT' : 'OLT / Access', val: k.OLT, color: '#34d399', sub: `${k.ONU.toLocaleString()} ONUs` });
+
+  document.getElementById('kpi-grid').innerHTML = cards.map(c => `
+    <div class="kpi-card ${STATE.tier === c.tier ? 'active-tier' : ''}" onclick="setTierFilter('${c.tier}')">
+      <div class="k-lbl">${c.lbl}</div>
+      <div class="k-val" style="color:${c.color}">${c.val.toLocaleString()}</div>
+      ${c.sub ? `<div class="k-sub">${c.sub}</div>` : `<div class="k-sub">คลิกเพื่อกรอง Tier</div>`}
+    </div>
+  `).join('');
+}
+
+function setTierFilter(t) {
+  STATE.tier = (STATE.tier === t) ? 'ALL' : t;
+  renderKPIs();
+  renderTierPills();
+  renderDirectoryTable(1);
+}
+
+function renderTierPills() {
+  const tiers = ['ALL'];
+  if (STATE.area !== 'UPC') tiers.push('AGN', 'AN', 'Sub-AN');
+  if (STATE.area !== 'BMA') tiers.push('RN', 'PN', 'DN');
+  tiers.push('CPE', 'OLT');
+  document.getElementById('tier-pills').innerHTML = tiers.map(t => `
+    <button class="t-pill ${STATE.tier === t ? 'active' : ''}" onclick="setTierFilter('${t}')">
+      ${t === 'ALL' ? 'ทั้งหมด (All Tiers)' : t}
+    </button>
+  `).join('');
+}
+
+function filterBaseSites(tierList) {
+  return CATALOG.sites.filter(s => {
+    if (STATE.area !== 'ALL' && s.a !== STATE.area) return false;
+    if (STATE.plane === 'olt' && s.olt <= 0) return false;
+    if (tierList && !tierList.includes(s.t)) return false;
+    return true;
+  });
+}
+
+function populateCascadeDropdowns() {
+  // 1. AGN / RN
+  const topSites = filterBaseSites(['AGN', 'RN']).sort((a,b) => b.olt - a.olt || a.c.localeCompare(b.c));
+  const selAgn = document.getElementById('sel-agn');
+  selAgn.innerHTML = `<option value="">— ทั้งหมด (${topSites.length}) —</option>` +
+    topSites.map(s => `<option value="${s.a}|${s.t}|${s.c}" ${STATE.agn === s.c ? 'selected' : ''}>[${s.a}] ${s.c} (${s.olt} OLT • ${s.onu.toLocaleString()} ONU)</option>`).join('');
+
+  // 2. AN / PN
+  let midSites = filterBaseSites(['AN', 'PN']);
+  if (STATE.agn) midSites = midSites.filter(s => s.agn === STATE.agn);
+  midSites.sort((a,b) => b.olt - a.olt || a.c.localeCompare(b.c));
+  const selAn = document.getElementById('sel-an');
+  selAn.innerHTML = `<option value="">— ทั้งหมด (${midSites.length}) —</option>` +
+    midSites.map(s => `<option value="${s.a}|${s.t}|${s.c}" ${STATE.an === s.c ? 'selected' : ''}>[${s.a}] ${s.c} (${s.olt} OLT • ${s.ca} CPE)</option>`).join('');
+
+  // 3. DN / Sub-AN
+  let dnSites = filterBaseSites(['DN', 'Sub-AN']);
+  if (STATE.agn) dnSites = dnSites.filter(s => s.agn === STATE.agn);
+  if (STATE.an)  dnSites = dnSites.filter(s => s.an === STATE.an);
+  dnSites.sort((a,b) => b.olt - a.olt || a.c.localeCompare(b.c));
+  const selDn = document.getElementById('sel-dn');
+  selDn.innerHTML = `<option value="">— ทั้งหมด (${dnSites.length}) —</option>` +
+    dnSites.map(s => `<option value="${s.a}|${s.t}|${s.c}" ${STATE.dn === s.c ? 'selected' : ''}>[${s.t}] ${s.c} (${s.olt} OLT)</option>`).join('');
+}
+
+function onSelectAgn() {
+  const v = document.getElementById('sel-agn').value;
+  STATE.agn = v ? v.split('|')[2] : '';
+  STATE.an = ''; STATE.dn = '';
+  populateCascadeDropdowns();
+  renderDirectoryTable(1);
+}
+function onSelectAn() {
+  const v = document.getElementById('sel-an').value;
+  STATE.an = v ? v.split('|')[2] : '';
+  STATE.dn = '';
+  populateCascadeDropdowns();
+  renderDirectoryTable(1);
+}
+function onSelectDn() {
+  const v = document.getElementById('sel-dn').value;
+  STATE.dn = v ? v.split('|')[2] : '';
+  renderDirectoryTable(1);
+}
+
+function jumpToDropdownSelection() {
+  const vDn  = document.getElementById('sel-dn').value;
+  const vAn  = document.getElementById('sel-an').value;
+  const vAgn = document.getElementById('sel-agn').value;
+  const picked = vDn || vAn || vAgn;
+  if (!picked) {
+    // Jump to AN-EKC21 default demo if nothing selected
+    const ekc = SITE_BY_KEY['BMA|AN|AN-EKC21'];
+    if (ekc) return openSite(ekc.a, ekc.t, ekc.c, ekc.gk);
+    alert('กรุณาเลือก Site ใน dropdown หรือคลิกที่แถวในตารางด้านล่างครับ');
+    return;
+  }
+  const [a, t, c] = picked.split('|');
+  const s = SITE_BY_KEY[picked];
+  if (s) openSite(s.a, s.t, s.c, s.gk);
+}
+
+function getFilteredDirectoryRows() {
+  const q = (document.getElementById('tblFilter').value || '').trim().toLowerCase();
+  let rows = [];
+
+  if (STATE.tier === 'OLT') {
+    for (const o of CATALOG.olts) {
+      if (STATE.plane === 'olt' && o[10] !== 1) continue;
+      if (STATE.area !== 'ALL' && o[2] !== STATE.area) continue;
+      if (STATE.agn && o[3] !== STATE.agn) continue;
+      if (STATE.an  && o[4] !== STATE.an)  continue;
+      if (STATE.dn  && o[5] !== STATE.dn)  continue;
+      if (q && !(o[0].toLowerCase().includes(q) || o[1].toLowerCase().includes(q) || o[4].toLowerCase().includes(q) || o[6].toLowerCase().includes(q))) continue;
+      rows.push({
+        a: o[2], t: 'OLT', c: o[0], agn: o[3], an: o[4], dn: o[5] || o[6],
+        ip: o[1], m: o[8], ca: 0, co: 0, olt: 1, onu: o[9], gk: o[7]
+      });
+    }
+  } else if (STATE.tier === 'CPE' && STATE.plane === 'all') {
+    for (const c of CPE_INDEX) {
+      if (STATE.area !== 'ALL' && c[2] !== STATE.area) continue;
+      if (STATE.agn && c[3] !== STATE.agn) continue;
+      if (STATE.an  && c[4] !== STATE.an)  continue;
+      if (STATE.dn  && c[5] !== STATE.dn)  continue;
+      if (q && !(c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q) || c[6].toLowerCase().includes(q))) continue;
+      rows.push({
+        a: c[2], t: 'CPE', c: c[0], agn: c[3], an: c[4], dn: c[5],
+        ip: c[1], m: c[6] || 'CPE', ca: 1, co: c[8] > 0 ? 1 : 0, olt: c[8], onu: 0, gk: c[7]
+      });
+    }
+  } else {
+    rows = CATALOG.sites.filter(s => {
+      if (STATE.area !== 'ALL' && s.a !== STATE.area) return false;
+      if (STATE.plane === 'olt' && s.olt <= 0) return false;
+      if (STATE.tier !== 'ALL' && s.t !== STATE.tier) return false;
+      if (STATE.agn && s.agn !== STATE.agn) return false;
+      if (STATE.an  && s.an  !== STATE.an && s.c !== STATE.an) return false;
+      if (STATE.dn  && s.dn  !== STATE.dn && s.c !== STATE.dn) return false;
+      if (q && !(s.c.toLowerCase().includes(q) || s.ip.toLowerCase().includes(q) || s.agn.toLowerCase().includes(q) || s.an.toLowerCase().includes(q) || s.dn.toLowerCase().includes(q) || s.m.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+
+  // Sort
+  const col = STATE.sortCol;
+  const dir = STATE.sortAsc ? 1 : -1;
+  rows.sort((x, y) => {
+    const vx = x[col] ?? '', vy = y[col] ?? '';
+    if (col === 'ip') {
+      const px = String(vx).split('.').map(n => parseInt(n)||0);
+      const py = String(vy).split('.').map(n => parseInt(n)||0);
+      for (let i=0;i<4;i++) if ((px[i]||0)!==(py[i]||0)) return ((px[i]||0)-(py[i]||0))*dir;
+      return 0;
+    }
+    if (typeof vx === 'number' && typeof vy === 'number') return (vx - vy) * dir;
+    return String(vx).localeCompare(String(vy)) * dir;
+  });
+  return rows;
+}
+
+function sortDir(col) {
+  if (STATE.sortCol === col) STATE.sortAsc = !STATE.sortAsc;
+  else { STATE.sortCol = col; STATE.sortAsc = (col === 'c' || col === 'a' || col === 't'); }
+  renderDirectoryTable(1);
+}
+
+function renderDirectoryTable(page) {
+  STATE.page = page || 1;
+  const rows = getFilteredDirectoryRows();
+  const total = rows.length;
+  const totalPages = Math.max(1, Math.ceil(total / STATE.pageSize));
+  if (STATE.page > totalPages) STATE.page = totalPages;
+
+  const start = (STATE.page - 1) * STATE.pageSize;
+  const slice = rows.slice(start, start + STATE.pageSize);
+
+  const planeLabel = STATE.plane === 'olt' ? 'Plane 2: OLT & SW Uplink Only' : 'Plane 1: All Technologies';
+  document.getElementById('dir-table-title').textContent =
+    `รายการ Site (${total.toLocaleString()} รายการ • ${planeLabel}) — คลิกแถวเพื่อเด้งไปดู Topology`;
+
+  // Sort indicators
+  ['a','t','c','agn','an','dn','ip','m','ca','olt','onu'].forEach(k => {
+    const el = document.getElementById('s-' + k);
+    if (el) el.textContent = (STATE.sortCol === k) ? (STATE.sortAsc ? '▲' : '▼') : '';
+  });
+
+  const tbody = document.getElementById('dir-tbody');
+  if (slice.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--muted);">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map(r => {
+      const cpeDisp = r.t === 'OLT' ? '-' : (STATE.plane === 'olt' ? r.co.toLocaleString() : `${r.ca.toLocaleString()} <span style="color:var(--muted);font-size:11px;">(${r.co} OLT)</span>`);
+      return `
+        <tr onclick="openSite('${esc(r.a)}','${esc(r.t)}','${esc(r.c)}','${esc(r.gk)}')">
+          <td><span class="badge b-${r.a}">${r.a}</span></td>
+          <td><span class="badge b-${r.t}">${r.t}</span></td>
+          <td><span class="site-link">${escHtml(r.c)}</span></td>
+          <td>${escHtml(r.agn || '-')}</td>
+          <td>${escHtml(r.an || '-')}</td>
+          <td>${escHtml(r.dn || '-')}</td>
+          <td style="font-family:monospace;font-size:11.5px;">${escHtml(r.ip || '-')}</td>
+          <td style="color:var(--muted);font-size:11.5px;">${escHtml(r.m || '-')}</td>
+          <td>${cpeDisp}</td>
+          <td style="font-weight:700;color:${r.olt > 0 ? '#34d399' : 'var(--muted)'}">${r.olt.toLocaleString()}</td>
+          <td>${r.onu.toLocaleString()}</td>
+          <td><span class="btn" style="padding:3px 9px;font-size:11px;">ดูผัง →</span></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('dir-pager').innerHTML = `
+    <span>แสดง ${(start+1).toLocaleString()}–${Math.min(start+STATE.pageSize, total).toLocaleString()} จาก ${total.toLocaleString()} รายการ</span>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="btn" ${STATE.page<=1?'disabled':''} onclick="renderDirectoryTable(${STATE.page-1})">‹ ก่อนหน้า</button>
+      <span>หน้า ${STATE.page} / ${totalPages}</span>
+      <button class="btn" ${STATE.page>=totalPages?'disabled':''} onclick="renderDirectoryTable(${STATE.page+1})">ถัดไป ›</button>
+    </div>
+  `;
+}
+
+function exportDirectoryExcel() {
+  const rows = getFilteredDirectoryRows().slice(0, 50000);
+  const data = rows.map(r => ({
+    Area: r.a, Tier: r.t, Site_Device: r.c, AGN_RN: r.agn, AN_PN: r.an,
+    DN_SubAN: r.dn, IP: r.ip, Model: r.m, CPE_All: r.ca, CPE_With_OLT: r.co,
+    FTTH_OLT: r.olt, ONU_Count: r.onu
+  }));
+  if (window.XLSX) {
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Topology_Sites');
+    XLSX.writeFile(wb, `Network_Topology_${STATE.plane}_${STATE.area}.xlsx`);
+  } else {
+    const headers = Object.keys(data[0] || {});
+    const csv = [headers.join(','), ...data.map(r => headers.map(h => `"${String(r[h]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+    downloadBlob(new Blob([csv], {type:'text/csv'}), `Network_Topology_${STATE.plane}_${STATE.area}.csv`);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL QUICK-JUMP SEARCH
+// ═══════════════════════════════════════════════════════════════════════════
+function setupGlobalSearch() {
+  const inp = document.getElementById('globalSearch');
+  const dd  = document.getElementById('searchDropdown');
+  let timer = null;
+
+  inp.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const q = inp.value.trim().toLowerCase();
+      if (q.length < 2) { dd.classList.remove('open'); return; }
+      const hits = [];
+
+      // 1. Sites (AGN, RN, AN, PN, DN, Sub-AN, OLT-CPE)
+      for (const s of CATALOG.sites) {
+        if (STATE.plane === 'olt' && s.olt <= 0) continue;
+        if (s.c.toLowerCase().includes(q) || s.ip.toLowerCase().includes(q)) {
+          hits.push({ a: s.a, t: s.t, c: s.c, gk: s.gk, sub: `${s.agn || ''} › ${s.an || ''} • ${s.olt} OLT`, ip: s.ip });
+          if (hits.length >= 18) break;
+        }
+      }
+      // 2. OLTs
+      if (hits.length < 28) {
+        for (const o of CATALOG.olts) {
+          if (STATE.plane === 'olt' && o[10] !== 1) continue;
+          if (o[0].toLowerCase().includes(q) || o[1].toLowerCase().includes(q)) {
+            hits.push({ a: o[2], t: 'OLT', c: o[0], gk: o[7], sub: `${o[3]} › ${o[4]} • ${o[8]} • ${o[9]} ONU`, ip: o[1] });
+            if (hits.length >= 28) break;
+          }
+        }
+      }
+      // 3. All CPEs (especially for Plane 1)
+      if (hits.length < 36) {
+        for (const c of CPE_INDEX) {
+          if (STATE.plane === 'olt' && c[8] <= 0) continue;
+          if (c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q)) {
+            hits.push({ a: c[2], t: 'CPE', c: c[0], gk: c[7], sub: `${c[3]} › ${c[4]} • Ring ${c[6] || '-'} • ${c[8]} OLT`, ip: c[1] });
+            if (hits.length >= 36) break;
+          }
+        }
+      }
+
+      if (hits.length === 0) {
+        dd.innerHTML = `<div class="s-item" style="color:var(--muted);cursor:default;">ไม่พบ "${escHtml(q)}" ใน ${STATE.plane==='olt'?'Plane 2 (OLT Only) — ลองสลับเป็น Plane 1':'ทุก Plane'}</div>`;
+      } else {
+        dd.innerHTML = hits.map(h => `
+          <div class="s-item" onclick="pickSearch('${esc(h.a)}','${esc(h.t)}','${esc(h.c)}','${esc(h.gk)}')">
+            <div>
+              <span class="badge b-${h.t}" style="margin-right:6px;">${h.t}</span>
+              <strong>${escHtml(h.c)}</strong>
+              <div class="meta">${escHtml(h.sub)}</div>
+            </div>
+            <span class="badge b-${h.a}">${h.a}</span>
+          </div>
+        `).join('');
+      }
+      dd.classList.add('open');
+    }, 120);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrap')) dd.classList.remove('open');
+  });
+}
+
+function pickSearch(a, t, c, gk) {
+  document.getElementById('searchDropdown').classList.remove('open');
+  document.getElementById('globalSearch').value = '';
+  openSite(a, t, c, gk);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NAVIGATION & URL HASH ROUTING
+// ═══════════════════════════════════════════════════════════════════════════
+function goExplorer() {
+  STATE.view = 'explorer';
+  STATE.currentSite = null;
+  document.getElementById('view-site').classList.add('hidden');
+  document.getElementById('view-explorer').classList.remove('hidden');
+  history.replaceState(null, '', '#view=explorer&plane=' + STATE.plane);
+  renderExplorerAll();
+}
+
+async function openSite(area, tier, code, gk) {
+  STATE.view = 'site';
+  STATE.currentSite = { area, tier, code, gk };
+  STATE.selectedNodeId = null;
+
+  document.getElementById('view-explorer').classList.add('hidden');
+  document.getElementById('view-site').classList.remove('hidden');
+  updateHash(false);
+
+  const loader = document.getElementById('canvas-loading');
+  loader.classList.add('show');
+  try {
+    STATE.currentGroup = await loadGroup(gk);
+    renderSiteTopology();
+  } catch (err) {
+    document.getElementById('svg-root').innerHTML =
+      `<text x="40" y="60" fill="#f43f5e" font-size="14">ไม่สามารถโหลดข้อมูลกลุ่ม ${escHtml(gk)}: ${escHtml(err.message)}</text>`;
+  } finally {
+    loader.classList.remove('show');
+  }
+}
+
+function updateHash(replace) {
+  if (!STATE.currentSite || STATE.printMode) return;
+  const s = STATE.currentSite;
+  const h = `#view=site&a=${encodeURIComponent(s.area)}&t=${encodeURIComponent(s.tier)}&c=${encodeURIComponent(s.code)}&gk=${encodeURIComponent(s.gk)}&plane=${STATE.plane}`;
+  if (replace) history.replaceState(null, '', h);
+  else location.hash = h;
+}
+
+function applyHashRoute() {
+  const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const p = params.get('plane');
+  if (p === 'all' || p === 'olt') {
+    STATE.plane = p;
+    document.getElementById('btn-plane-all').classList.toggle('active', p === 'all');
+    document.getElementById('btn-plane-olt').classList.toggle('active', p === 'olt');
+  }
+  if (params.get('view') === 'site' && params.get('gk')) {
+    STATE.printMode = (params.get('print') === '1');
+    openSite(params.get('a'), params.get('t'), params.get('c'), params.get('gk'));
+  } else {
+    STATE.printMode = false;
+    STATE.view = 'explorer';
+    document.getElementById('view-site').classList.add('hidden');
+    document.getElementById('view-explorer').classList.remove('hidden');
+    renderExplorerAll();
+  }
+}
+
+function renderFullBleedPrintPage() {
+  const bw = STATE.contentBounds.w, bh = STATE.contentBounds.h;
+  const inner = document.getElementById('svg-root').innerHTML;
+  const s = STATE.currentSite || { area: '', tier: 'SITE', code: 'TOPOLOGY' };
+  const planeTitle = STATE.plane === 'olt'
+    ? 'PLANE 2 — OLT & SW UPLINK ONLY (PURE FTTH)'
+    : 'PLANE 1 — ALL TECHNOLOGIES (FULL NETWORK)';
+  const asOf = CATALOG?.meta?.as_of || '30/12/2026';
+  const titleText = `${s.code} (${s.area} • ${s.tier}) — NETWORK TOPOLOGY`;
+
+  document.head.innerHTML = `<meta charset="utf-8"/><title>${escHtml(titleText)}</title><style>
+    @page { size: 420mm 297mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1680px; height: 1188px; overflow: hidden;
+      font-family: 'Tahoma', 'Noto Sans Thai', 'Thonburi', sans-serif;
+      background: #F8FAFC;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      display: flex; flex-direction: column;
+    }
+    .hdr {
+      height: 58px; background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .hdr-title { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+    .hdr-sub { font-size: 11px; color: #CBD5E1; margin-top: 2px; }
+    .asof {
+      background: rgba(14,165,233,0.16); border: 1px solid #38BDF8;
+      border-radius: 8px; padding: 5px 16px; text-align: center;
+    }
+    .asof-l { font-size: 8.5px; color: #94A3B8; letter-spacing: 0.6px; }
+    .asof-v { font-size: 12.5px; font-weight: 700; color: #38BDF8; }
+    .stage {
+      flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px 20px;
+      background-color: #F8FAFC;
+      background-image: radial-gradient(#CBD5E1 0.9px, transparent 0.9px);
+      background-size: 20px 20px; overflow: hidden;
+    }
+    .stage svg { width: 100%; height: 100%; }
+    .ftr {
+      height: 44px; background: #FFFFFF; border-top: 1px solid #CBD5E1;
+      padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; color: #334155; flex-shrink: 0;
+    }
+    .leg { display: flex; align-items: center; gap: 14px; }
+    .leg span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .ln10 { width: 34px; border-top: 2.2px solid #334155; }
+    .ln20 { width: 34px; border-top: 2.8px solid #1D4ED8; }
+    .ln1  { width: 34px; border-top: 2.2px dashed #EA580C; }
+    .vp { padding: 3px 9px; border-radius: 5px; color: #fff; font-size: 9.5px; font-weight: 700; }
+  </style>`;
+  document.body.innerHTML = `
+    <div class="hdr">
+      <div>
+        <div class="hdr-title">${escHtml(titleText)}</div>
+        <div class="hdr-sub">${escHtml(planeTitle)} | True FBB Physical Ports &amp; Link Speed Topology</div>
+      </div>
+      <div class="asof">
+        <div class="asof-l">AS OF DATE</div>
+        <div class="asof-v">${escHtml(asOf)}</div>
+      </div>
+    </div>
+    <div class="stage">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${bw} ${bh}" preserveAspectRatio="xMidYMid meet">
+        ${inner}
+      </svg>
+    </div>
+    <div class="ftr">
+      <div class="leg">
+        <span><i class="ln10"></i> 10G (Single)</span>
+        <span><i class="ln20"></i> 2x10G / LAG</span>
+        <span><i class="ln1"></i> 1G Link</span>
+      </div>
+      <div class="leg">
+        <span class="vp" style="background:#0F172A">CORE / AGN / RN</span>
+        <span class="vp" style="background:#1D4ED8">AN / PN</span>
+        <span class="vp" style="background:#0F766E">DN / SUB-AN</span>
+        <span class="vp" style="background:#CC3311">HUAWEI</span>
+        <span class="vp" style="background:#004488">ZTE</span>
+        <span class="vp" style="background:#117766">FIBERHOME</span>
+        <span class="vp" style="background:#EE7733">RAISECOM</span>
+        <span class="vp" style="background:#C49A28">DASAN</span>
+        <span class="vp" style="background:#882255">NOKIA</span>
+        <span class="vp" style="background:#33BBEE">GCOM</span>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// VIEW 2: TOPOLOGY RENDER ENGINE (HANDLES ALL TIERS & BOTH PLANES)
+// ═══════════════════════════════════════════════════════════════════════════
+function renderSiteTopology() {
+  const site = STATE.currentSite;
+  const grp  = STATE.currentGroup;
+  if (!site || !grp) return;
+
+  renderBreadcrumbs(site, grp);
+
+  if (grp.kind === 'hub') {
+    renderHubTopology(site, grp);
+  } else {
+    renderClusterTopology(site, grp);
+  }
+  if (STATE.printMode) {
+    renderFullBleedPrintPage();
+    return;
+  }
+  fitCanvas();
+}
+
+function renderBreadcrumbs(site, grp) {
+  const crumbs = [];
+  crumbs.push({ lbl: site.area, fn: () => { setArea(site.area); goExplorer(); } });
+
+  // Resolve parent chain from catalog/group
+  let agn = '', an = '', dn = '';
+  const metaSite = SITE_BY_KEY[`${site.area}|${site.tier}|${site.code}`];
+  if (metaSite) {
+    agn = metaSite.agn; an = metaSite.an; dn = metaSite.dn;
+  } else if (site.tier === 'OLT' && OLT_BY_NAME[site.code]) {
+    const o = OLT_BY_NAME[site.code];
+    agn = o[3]; an = o[4]; dn = o[5];
+  } else if (grp.nodes) {
+    const nd = grp.nodes.find(n => n.id === site.code || n.sc === site.code);
+    if (nd) { agn = nd.agn; an = nd.an; dn = nd.dn; }
+  }
+
+  const topTier = site.area === 'BMA' ? 'AGN' : 'RN';
+  const midTier = site.area === 'BMA' ? 'AN'  : 'PN';
+
+  if (agn && site.tier !== topTier) {
+    const s = SITE_BY_KEY[`${site.area}|${topTier}|${agn}`];
+    if (s) crumbs.push({ lbl: `${topTier}: ${agn}`, fn: () => openSite(s.a, s.t, s.c, s.gk) });
+  }
+  if (an && site.tier !== topTier && site.tier !== midTier) {
+    const s = SITE_BY_KEY[`${site.area}|${midTier}|${an}`];
+    if (s) crumbs.push({ lbl: `${midTier}: ${an}`, fn: () => openSite(s.a, s.t, s.c, s.gk) });
+  }
+  if (dn && !['AGN','RN','AN','PN','DN','Sub-AN'].includes(site.tier)) {
+    const dnTier = site.area === 'BMA' ? 'Sub-AN' : 'DN';
+    const s = SITE_BY_KEY[`${site.area}|${dnTier}|${dn}`];
+    if (s) crumbs.push({ lbl: `${dnTier}: ${dn}`, fn: () => openSite(s.a, s.t, s.c, s.gk) });
+  }
+  crumbs.push({ lbl: `${site.tier}: ${site.code}`, current: true });
+
+  const el = document.getElementById('site-crumbs');
+  el.innerHTML = '';
+  crumbs.forEach((c, idx) => {
+    if (idx > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'crumb-sep'; sep.textContent = '›';
+      el.appendChild(sep);
+    }
+    const span = document.createElement('span');
+    span.className = 'crumb' + (c.current ? ' current' : '');
+    span.textContent = c.lbl;
+    if (!c.current && c.fn) span.onclick = c.fn;
+    el.appendChild(span);
+  });
+}
+
+// ── QCLAB VISIO/CANVA 7-VENDOR & TIER PALETTE ──────────────────────────────
+const QCLAB_VENDORS = {
+  huawei:    { label: 'HUAWEI',    color: '#CC3311', bg: '#FEF2F2' },
+  zte:       { label: 'ZTE',       color: '#004488', bg: '#EFF6FF' },
+  fiberhome: { label: 'FIBERHOME', color: '#117766', bg: '#ECFDF5' },
+  raisecom:  { label: 'RAISECOM',  color: '#EE7733', bg: '#FFF7ED' },
+  dasan:     { label: 'DASAN',     color: '#C49A28', bg: '#FEFCE8' },
+  nokia:     { label: 'NOKIA',     color: '#882255', bg: '#FDF2F8' },
+  gcom:      { label: 'GCOM',      color: '#33BBEE', bg: '#F0F9FF' },
+};
+
+function getVisioStyle(n) {
+  if (n.t === 'OLT') {
+    const v = (n.v || '').toLowerCase();
+    for (const [key, cfg] of Object.entries(QCLAB_VENDORS)) {
+      if (v.includes(key)) {
+        return {
+          label: n.ch >= 2 ? `${cfg.label} • HOP ${n.ch}` : `${cfg.label}${n.ot ? ' (' + n.ot.toUpperCase() + ')' : ''}`,
+          color: cfg.color,
+          bg: cfg.bg
+        };
+      }
+    }
+    return { label: 'OLT', color: '#059669', bg: '#ECFDF5' };
+  }
+  if (n.t === 'AGN' || n.t === 'RN') return { label: `CORE / ${n.rt || n.t}`, color: '#0F172A', bg: '#F8FAFC' };
+  if (n.t === 'AN'  || n.t === 'PN') return { label: `${n.t} ROUTER`, color: '#1D4ED8', bg: '#EFF6FF' };
+  if (n.t === 'DN'  || n.t === 'Sub-AN') return { label: n.t === 'Sub-AN' ? 'SUB-AN / GROOMING' : 'DN ROUTER', color: '#0F766E', bg: '#F0FDFA' };
+  if (n.t === 'CPE') return { label: (n.oltc > 0 ? 'CPE (OLT UPLINK)' : 'CPE ACCESS'), color: (n.oltc > 0 ? '#0369A1' : '#475569'), bg: (n.oltc > 0 ? '#F0F9FF' : '#F8FAFC') };
+  return { label: n.t || 'NODE', color: '#334155', bg: '#F8FAFC' };
+}
+
+const SVG_SHADOW_DEFS = `
+  <defs>
+    <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.11"/>
+    </filter>
+  </defs>`;
+
+function formatSpeedPill(list) {
+  const speeds = list.map(e => (e.sp || '').replace(/\s*full/ig, '').trim()).filter(Boolean);
+  const sp = speeds[0] || '10G';
+  const count = list.length;
+  const label = count > 1 ? `${count}x${sp}` : sp;
+  const is1G = (sp === '1G');
+  const isLag = (count > 1) || sp === '25G' || sp === '40G' || sp === '100G';
+  if (is1G) {
+    return { label, stroke: '#EA580C', sw: 2.0, dash: 'stroke-dasharray="5 4"', pillFill: '#FFEDD5', pillStroke: '#EA580C', pillTxt: '#9A3412' };
+  }
+  if (isLag) {
+    return { label, stroke: '#1D4ED8', sw: 2.6, dash: '', pillFill: '#DBEAFE', pillStroke: '#2563EB', pillTxt: '#1E40AF' };
+  }
+  return { label, stroke: '#334155', sw: 2.0, dash: '', pillFill: '#FFFFFF', pillStroke: '#475569', pillTxt: '#0F172A' };
+}
+
+function summarizePorts(ports) {
+  const uniq = [...new Set(ports.map(p => (p || '').replace(/^GE|^XGE|^ethernet/i, '').trim()).filter(Boolean))];
+  if (uniq.length === 0) return '';
+  if (uniq.length <= 2) return uniq.join(', ');
+  return `${uniq.slice(0, 2).join(', ')} (+${uniq.length - 2})`;
+}
+
+// ── HUB VIEW (Visio/Canva Horizontal Left-to-Right: AGN -> ANs or RN -> PNs) ─
+function renderHubTopology(site, grp) {
+  const isOltOnly = STATE.plane === 'olt';
+  const hubs = grp.hub_nodes || [];
+  let children = grp.children || [];
+  if (isOltOnly) children = children.filter(c => c.olt > 0);
+
+  const totalOlt = children.reduce((s, c) => s + c.olt, 0);
+  const totalOnu = children.reduce((s, c) => s + c.onu, 0);
+  const childTier = site.area === 'BMA' ? 'AN' : 'PN';
+
+  document.getElementById('canvas-title').textContent = `${site.tier}: ${site.code} (${site.area})`;
+  document.getElementById('canvas-subtitle').textContent =
+    `${isOltOnly ? 'Plane 2: OLT & SW Uplink Only' : 'Plane 1: All Technologies'} • ${hubs.length} Hub Routers → ${children.length} ${childTier} Sites`;
+  document.getElementById('site-mini-kpis').innerHTML = `
+    <span class="badge b-${site.tier}">${hubs.length} Routers</span>
+    <span class="badge b-${childTier}">${children.length} ${childTier}s</span>
+    <span class="badge b-OLT">${totalOlt.toLocaleString()} FTTH OLTs • ${totalOnu.toLocaleString()} ONUs</span>
+  `;
+  document.getElementById('rings-drawer').classList.add('hidden');
+
+  // Horizontal Visio layout: Left column = Hub Routers, Right side = Multi-column grid of AN/PN cards
+  const hubW = 205, hubH = 74, hubGapY = 18;
+  const cardW = 190, cardH = 74, cardGapX = 24, cardGapY = 16;
+  const childCols = children.length <= 8 ? 1 : (children.length <= 18 ? 2 : (children.length <= 30 ? 3 : 4));
+  const childRows = Math.max(1, Math.ceil(children.length / childCols));
+
+  const leftX = 48;
+  const rightStartX = leftX + hubW + 150;
+  const rightBoxW = childCols * cardW + (childCols - 1) * cardGapX + 44;
+  const totalW = Math.max(1150, rightStartX + rightBoxW + 40);
+
+  const hubStackH = hubs.length * hubH + Math.max(0, hubs.length - 1) * hubGapY;
+  const rightStackH = childRows * cardH + Math.max(0, childRows - 1) * cardGapY;
+  const innerH = Math.max(460, hubStackH + 80, rightStackH + 80);
+  const totalH = innerH + 60;
+  STATE.contentBounds = { w: totalW, h: totalH };
+
+  let svg = SVG_SHADOW_DEFS;
+  const fontFam = "font-family=\"Tahoma, 'Noto Sans Thai', sans-serif\"";
+
+  // Left dashed group box (Hub)
+  svg += `<rect x="${leftX-18}" y="22" width="${hubW+36}" height="${innerH}" rx="12" fill="#FFFFFF" fill-opacity="0.72" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  svg += `<text x="${leftX}" y="42" ${fontFam} font-size="10.5" font-weight="700" fill="#0F172A">${site.tier} HUB | ${escHtml(site.code)}</text>`;
+
+  // Right dashed group box (Child ANs/PNs)
+  svg += `<rect x="${rightStartX-22}" y="22" width="${rightBoxW}" height="${innerH}" rx="12" fill="#F8FAFF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  svg += `<text x="${rightStartX + rightBoxW - 36}" y="42" ${fontFam} text-anchor="end" font-size="10.5" font-weight="700" fill="#1E3A8A">DOWNSTREAM ${childTier} SITES (${children.length}) — ดับเบิลคลิกเพื่อเจาะลึก</text>`;
+
+  const hubStartY = 58 + (innerH - 58 - hubStackH) / 2;
+  const hubPos = hubs.map((h, i) => ({ h, x: leftX, y: hubStartY + i * (hubH + hubGapY), w: hubW, hgt: hubH }));
+
+  const childStartY = 58 + (innerH - 58 - rightStackH) / 2;
+  const childPos = children.map((c, idx) => {
+    const col = Math.floor(idx / childRows);
+    const row = idx % childRows;
+    return { c, x: rightStartX + col * (cardW + cardGapX), y: childStartY + row * (cardH + cardGapY), w: cardW, hgt: cardH, col };
+  });
+
+  // Smooth Bézier trunk from Hub bus to Column 0 children
+  const busX = leftX + hubW + 68;
+  if (hubPos.length && childPos.length) {
+    const firstCol = childPos.filter(p => p.col === 0);
+    const minY = Math.min(hubPos[0].y + hubH/2, firstCol[0].y + cardH/2);
+    const maxY = Math.max(hubPos[hubPos.length-1].y + hubH/2, firstCol[firstCol.length-1].y + cardH/2);
+    svg += `<line x1="${busX}" y1="${minY}" x2="${busX}" y2="${maxY}" stroke="#334155" stroke-width="2.2" stroke-opacity="0.5"/>`;
+    hubPos.forEach(hp => {
+      const y = hp.y + hubH/2;
+      svg += `<line x1="${hp.x+hubW}" y1="${y}" x2="${busX}" y2="${y}" stroke="#0F172A" stroke-width="2.2"/>`;
+    });
+    firstCol.forEach(cp => {
+      const x1 = busX, y1 = cp.y + cardH/2, x2 = cp.x, y2 = cp.y + cardH/2;
+      const isLag = (cp.c.links || 0) >= 2;
+      const col = isLag ? '#1D4ED8' : '#334155';
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${isLag?2.4:1.8}"/>`;
+      if (cp.c.links) {
+        const lbl = cp.c.links > 1 ? `${cp.c.links}x${cp.c.speed||'10G'}` : (cp.c.speed || '10G');
+        const mx = (x1 + x2) / 2;
+        svg += `<rect x="${mx-22}" y="${y1-9}" width="44" height="17" rx="8.5" fill="${isLag?'#DBEAFE':'#FFFFFF'}" stroke="${isLag?'#2563EB':'#475569'}" stroke-width="1.2"/>`;
+        svg += `<text x="${mx}" y="${y1+3}" ${fontFam} text-anchor="middle" font-size="9" font-weight="700" fill="${isLag?'#1E40AF':'#0F172A'}">${escHtml(lbl)}</text>`;
+      }
+    });
+  }
+
+  // Draw Hub Cards (QCLAB Core Style)
+  hubPos.forEach(({ h, x, y, w, hgt }) => {
+    svg += `
+      <g class="svg-node" data-nid="${esc(h.id)}" onclick="inspectHubNode('${esc(h.id)}')" filter="url(#cardShadow)">
+        <rect class="card-bg" x="${x}" y="${y}" width="${w}" height="${hgt}" rx="9" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.8"/>
+        <path d="M ${x+9} ${y} H ${x+w-9} Q ${x+w} ${y} ${x+w} ${y+9} V ${y+19} H ${x} V ${y+9} Q ${x} ${y} ${x+9} ${y} Z" fill="#0F172A"/>
+        <text x="${x+9}" y="${y+13}" ${fontFam} fill="#FFFFFF" font-size="8.8" font-weight="700">${escHtml(h.rt || site.tier)}</text>
+        <text x="${x+w/2}" y="${y+36}" ${fontFam} fill="#0F172A" font-size="11" font-weight="700" text-anchor="middle">${escHtml(trunc(h.id, 25))}</text>
+        <text x="${x+w/2}" y="${y+50}" ${fontFam} fill="#475569" font-size="9" text-anchor="middle">${escHtml(h.v || '')} ${escHtml(h.m || '-')}</text>
+        <text x="${x+w/2}" y="${y+64}" ${fontFam} fill="#0F172A" font-size="9.5" font-weight="700" text-anchor="middle">${escHtml(h.ip || '-')}</text>
+      </g>
+    `;
+  });
+
+  // Draw Child AN / PN Cards (QCLAB Style)
+  childPos.forEach(({ c, x, y, w, hgt }) => {
+    const hdrCol = c.olt > 0 ? '#1D4ED8' : '#475569';
+    const bgCol  = c.olt > 0 ? '#EFF6FF' : '#F8FAFC';
+    svg += `
+      <g class="svg-node" data-nid="${esc(c.code)}" filter="url(#cardShadow)"
+         onclick="inspectHubChild('${esc(c.code)}')"
+         ondblclick="openSite('${esc(site.area)}','${esc(childTier)}','${esc(c.code)}','${esc(c.gk)}')">
+        <rect class="card-bg" x="${x}" y="${y}" width="${w}" height="${hgt}" rx="9" fill="${bgCol}" stroke="${hdrCol}" stroke-width="1.8"/>
+        <path d="M ${x+9} ${y} H ${x+w-9} Q ${x+w} ${y} ${x+w} ${y+9} V ${y+19} H ${x} V ${y+9} Q ${x} ${y} ${x+9} ${y} Z" fill="${hdrCol}"/>
+        <text x="${x+9}" y="${y+13}" ${fontFam} fill="#FFFFFF" font-size="8.8" font-weight="700">${childTier} • ${c.devs.length} NODE${c.devs.length>1?'S':''}</text>
+        <text x="${x+w-9}" y="${y+13}" ${fontFam} fill="#DBEAFE" font-size="8.5" font-weight="700" text-anchor="end">${c.olt} OLT</text>
+        <text x="${x+w/2}" y="${y+36}" ${fontFam} fill="#0F172A" font-size="11.5" font-weight="700" text-anchor="middle">${escHtml(c.code)}</text>
+        <text x="${x+w/2}" y="${y+50}" ${fontFam} fill="#475569" font-size="8.8" text-anchor="middle">${escHtml(trunc(c.model || childTier, 24))} • ${c.onu.toLocaleString()} ONU</text>
+        <text x="${x+w/2}" y="${y+64}" ${fontFam} fill="${hdrCol}" font-size="9" font-weight="700" text-anchor="middle">${isOltOnly ? `${c.cpe_olt} CPE(OLT)` : `${c.cpe_all} CPE • ${c.dn_all} DN/Sub`}${c.ip ? ` • ${c.ip}` : ''}</text>
+      </g>
+    `;
+  });
+
+  document.getElementById('svg-root').innerHTML = svg;
+  if (hubs.length) inspectHubNode(hubs[0].id);
+  else if (children.length) inspectHubChild(children[0].code);
+}
+
+function inspectHubNode(devId) {
+  const grp = STATE.currentGroup;
+  const h = (grp.hub_nodes || []).find(n => n.id === devId);
+  if (!h) return;
+  highlightSvgNode(devId);
+  const children = (grp.children || []).filter(c => STATE.plane === 'all' || c.olt > 0);
+  document.getElementById('inspector-body').innerHTML = `
+    <div class="ins-title">${escHtml(h.id)}</div>
+    <span class="badge b-${h.t}">${h.rt}</span> <span class="badge b-${h.a}">${h.a}</span>
+    <div class="kv">
+      <div class="k">IP Address</div><div class="v"><code>${escHtml(h.ip || '-')}</code></div>
+      <div class="k">Vendor/Model</div><div class="v">${escHtml(h.v)} ${escHtml(h.m)}</div>
+      <div class="k">Status</div><div class="v">${escHtml(h.st)} (Uptime ${h.up} วัน)</div>
+      <div class="k">Child Sites</div><div class="v">${children.length} ${h.a==='BMA'?'AN':'PN'} sites</div>
+    </div>
+    <h3 style="margin-top:12px;">คลิกเพื่อเด้งไปที่ ${h.a==='BMA'?'AN':'PN'} ปลายทาง</h3>
+    <table class="mini-tbl"><thead><tr><th>Site</th><th>OLT</th><th>ONU</th><th>CPE</th></tr></thead><tbody>
+      ${children.slice(0, 40).map(c => `
+        <tr class="click-row" onclick="openSite('${esc(h.a)}','${esc(c.tier)}','${esc(c.code)}','${esc(c.gk)}')">
+          <td style="color:#67e8f9;font-weight:700;">${escHtml(c.code)}</td>
+          <td>${c.olt}</td><td>${c.onu.toLocaleString()}</td><td>${STATE.plane==='olt'?c.cpe_olt:c.cpe_all}</td>
+        </tr>`).join('')}
+    </tbody></table>
+  `;
+}
+
+function inspectHubChild(code) {
+  const grp = STATE.currentGroup;
+  const c = (grp.children || []).find(x => x.code === code);
+  if (!c) return;
+  highlightSvgNode(code);
+  document.getElementById('inspector-body').innerHTML = `
+    <div class="ins-title">${escHtml(c.code)}</div>
+    <span class="badge b-${c.tier}">${c.tier}</span>
+    <div style="margin:10px 0;">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;"
+        onclick="openSite('${esc(grp.area)}','${esc(c.tier)}','${esc(c.code)}','${esc(c.gk)}')">
+        🚀 เด้งเข้าหน้า Topology ของ ${escHtml(c.code)} →
+      </button>
+    </div>
+    <div class="kv">
+      <div class="k">Routers</div><div class="v">${c.devs.map(d => `<div>${escHtml(d)}</div>`).join('')}</div>
+      <div class="k">Model</div><div class="v">${escHtml(c.model || '-')}</div>
+      <div class="k">FTTH OLTs</div><div class="v" style="color:#34d399;font-weight:700;">${c.olt.toLocaleString()}</div>
+      <div class="k">Total ONUs</div><div class="v">${c.onu.toLocaleString()}</div>
+      <div class="k">CPE (All/OLT)</div><div class="v">${c.cpe_all.toLocaleString()} / ${c.cpe_olt.toLocaleString()}</div>
+      <div class="k">DN / Sub-AN</div><div class="v">${c.dn_all} (${c.dn_olt} มี OLT)</div>
+    </div>
+  `;
+}
+
+// ── CLUSTER VIEW (AN, PN, DN, Sub-AN, CPE, OLT) ────────────────────────────
+function renderClusterTopology(site, grp) {
+  const isOltOnly = STATE.plane === 'olt';
+  const nodeMap = {};
+  (grp.nodes || []).forEach(n => { nodeMap[n.id] = n; });
+  const edges = grp.edges || [];
+
+  // Build adjacency inside group
+  const gAdj = {};
+  edges.forEach(e => {
+    (gAdj[e.a] = gAdj[e.a] || []).push({ dst: e.b, lp: e.ap, rp: e.bp, sp: e.sp, src: e.src });
+    (gAdj[e.b] = gAdj[e.b] || []).push({ dst: e.a, lp: e.bp, rp: e.ap, sp: e.sp, src: e.src });
+  });
+
+  // Determine which nodes are visible for the current Focus Site + Plane!
+  const allNodes = grp.nodes || [];
+  let visibleIds = new Set();
+  let cpeListForDrawer = [];
+
+  const isOltAllowed = (n) => (n.t === 'OLT') && (!isOltOnly || n.ftth === 1);
+
+  if (site.tier === 'AN' || site.tier === 'PN') {
+    const myMidDevs = allNodes.filter(n => n.t === site.tier && (n.sc === site.code || n.id === site.code));
+    const myMidIds = new Set(myMidDevs.map(n => n.id));
+    myMidDevs.forEach(n => visibleIds.add(n.id));
+
+    // Include AGN/RN routers (preferring those linked to myMidDevs, or matching agn)
+    const linkedTop = new Set();
+    myMidDevs.forEach(m => (gAdj[m.id]||[]).forEach(e => {
+      if (['AGN','RN'].includes(nodeMap[e.dst]?.t)) linkedTop.add(e.dst);
+    }));
+    allNodes.filter(n => ['AGN','RN'].includes(n.t) && (linkedTop.size ? linkedTop.has(n.id) : true))
+      .slice(0, 8).forEach(n => visibleIds.add(n.id));
+
+    // Include Sub-AN / DN under this AN/PN
+    const dnNodes = allNodes.filter(n => (n.t === 'Sub-AN' || n.t === 'DN') && (!isOltOnly || allNodes.some(o => isOltAllowed(o) && (o.dn === n.sc || o.dn === n.id || (gAdj[n.id]||[]).some(e => e.dst === o.id)))));
+    dnNodes.slice(0, 32).forEach(n => visibleIds.add(n.id));
+
+    // Direct OLTs attached to AN/PN (not via DN or CPE for UPC PN; all direct/Sub-AN OLTs for BMA AN)
+    const directOlts = allNodes.filter(n => {
+      if (!isOltAllowed(n)) return false;
+      if (site.tier === 'AN') return !n.pcpe;
+      return !n.dn && !n.pcpe;
+    });
+    directOlts.slice(0, 32).forEach(o => {
+      visibleIds.add(o.id);
+      // Also include any cascade child OLTs
+      allNodes.filter(c => isOltAllowed(c) && c.polt === o.id).forEach(c => visibleIds.add(c.id));
+    });
+
+    // CPEs under this AN/PN
+    const allCpes = allNodes.filter(n => n.t === 'CPE');
+    cpeListForDrawer = isOltOnly ? allCpes.filter(c => (c.oltc || 0) > 0) : allCpes;
+
+    // For BMA AN or small PN, show OLT-carrying CPEs directly on canvas if <= 10
+    const directOltCpes = allCpes.filter(c => (c.oltc || 0) > 0 && (!c.dn || site.tier === 'AN'));
+    if (directOltCpes.length > 0 && directOltCpes.length <= 10) {
+      directOltCpes.forEach(c => {
+        visibleIds.add(c.id);
+        allNodes.filter(o => isOltAllowed(o) && o.pcpe === c.id).forEach(o => visibleIds.add(o.id));
+      });
+    }
+  } else if (site.tier === 'DN' || site.tier === 'Sub-AN') {
+    // Focus on specific DN or Sub-AN
+    const focusDevs = allNodes.filter(n => (n.t === site.tier) && (n.sc === site.code || n.id === site.code));
+    focusDevs.forEach(n => visibleIds.add(n.id));
+    // Upstream PN/AN (only parent site) and RN/AGN (capped at 4)
+    const parentMid = focusDevs[0]?.an || '';
+    allNodes.filter(n => ['AN','PN'].includes(n.t) && (!parentMid || n.sc === parentMid)).slice(0, 4).forEach(n => visibleIds.add(n.id));
+    allNodes.filter(n => ['AGN','RN'].includes(n.t)).slice(0, 4).forEach(n => visibleIds.add(n.id));
+    // Direct OLTs on this DN/Sub-AN (without CPE)
+    const dnDirectOlts = allNodes.filter(o => isOltAllowed(o) && !o.pcpe && (o.dn === site.code || focusDevs.some(f => (gAdj[f.id]||[]).some(e => e.dst === o.id))));
+    dnDirectOlts.slice(0, 24).forEach(o => {
+      visibleIds.add(o.id);
+      allNodes.filter(c => isOltAllowed(c) && c.polt === o.id).forEach(c => visibleIds.add(c.id));
+    });
+    // CPEs belonging to this DN
+    const dnCpes = allNodes.filter(n => n.t === 'CPE' && n.dn === site.code);
+    cpeListForDrawer = isOltOnly ? dnCpes.filter(c => (c.oltc || 0) > 0) : dnCpes;
+    // Show up to 12 OLT-carrying CPEs (and their OLTs) directly on canvas
+    const showCpes = (isOltOnly ? dnCpes.filter(c => (c.oltc || 0) > 0) : dnCpes).slice(0, 12);
+    showCpes.forEach(c => {
+      visibleIds.add(c.id);
+      allNodes.filter(o => isOltAllowed(o) && o.pcpe === c.id).slice(0, 3).forEach(o => {
+        visibleIds.add(o.id);
+        allNodes.filter(ch => isOltAllowed(ch) && ch.polt === o.id).forEach(ch => visibleIds.add(ch.id));
+      });
+    });
+  } else if (site.tier === 'CPE') {
+    // Focus on specific CPE + its Ring peers + upstream + attached OLTs & Cascade OLTs
+    const focus = nodeMap[site.code];
+    if (focus) {
+      visibleIds.add(focus.id);
+      // Ring peers (same ring_id, up to 12 nodes)
+      if (focus.rg) {
+        allNodes.filter(n => n.t === 'CPE' && n.rg === focus.rg).slice(0, 12).forEach(n => visibleIds.add(n.id));
+      }
+      // Upstream DN/AN/PN/AGN/RN
+      if (focus.dn) allNodes.filter(n => n.t === 'DN' && n.sc === focus.dn).forEach(n => visibleIds.add(n.id));
+      allNodes.filter(n => ['AN','PN','AGN','RN'].includes(n.t)).slice(0, 6).forEach(n => visibleIds.add(n.id));
+      // Direct attached OLTs & Cascade child OLTs
+      const attachedOlts = allNodes.filter(o => isOltAllowed(o) && (o.pcpe === focus.id || (gAdj[focus.id]||[]).some(e => e.dst === o.id)));
+      attachedOlts.forEach(o => {
+        visibleIds.add(o.id);
+        allNodes.filter(c => isOltAllowed(c) && c.polt === o.id).forEach(c => visibleIds.add(c.id));
+      });
+    }
+  } else if (site.tier === 'OLT') {
+    // Focus on End-to-End path for a single OLT!
+    const focus = nodeMap[site.code];
+    if (focus) {
+      visibleIds.add(focus.id);
+      // Child cascade OLTs
+      allNodes.filter(c => isOltAllowed(c) && c.polt === focus.id).forEach(c => visibleIds.add(c.id));
+      // Parent OLT if cascade
+      if (focus.polt && nodeMap[focus.polt]) visibleIds.add(focus.polt);
+      // Direct uplink neighbors
+      (gAdj[focus.id] || []).forEach(e => visibleIds.add(e.dst));
+      if (focus.pcpe && nodeMap[focus.pcpe]) {
+        visibleIds.add(focus.pcpe);
+        (gAdj[focus.pcpe] || []).forEach(e => {
+          if (['DN','PN','AN','Sub-AN'].includes(nodeMap[e.dst]?.t)) visibleIds.add(e.dst);
+        });
+      }
+      if (focus.dn) allNodes.filter(n => ['DN','Sub-AN'].includes(n.t) && (n.sc === focus.dn || n.id === focus.dn)).forEach(n => visibleIds.add(n.id));
+      allNodes.filter(n => ['AN','PN','AGN','RN'].includes(n.t)).slice(0, 6).forEach(n => visibleIds.add(n.id));
+    }
+  }
+
+  // Group visible nodes into clean horizontal tiers
+  const TIER_ORDER = [
+    { key: 'TOP',  label: site.area === 'BMA' ? 'TIER 1 — AGN (Aggregation Node)' : 'TIER 1 — RN (Regional Node)', match: n => ['AGN','RN'].includes(n.t) },
+    { key: 'MID',  label: site.area === 'BMA' ? 'TIER 2 — AN (Access Node)' : 'TIER 2 — PN (Primary Node)', match: n => ['AN','PN'].includes(n.t) },
+    { key: 'DIST', label: site.area === 'BMA' ? 'TIER 3 — Grooming / Sub-AN' : 'TIER 3 — DN (Distribution Node)', match: n => ['DN','Sub-AN'].includes(n.t) },
+    { key: 'CPE',  label: 'TIER 4 — CPE Access Switches', match: n => n.t === 'CPE' },
+    { key: 'OLT',  label: 'TIER 5 — FTTH OLTs (Direct / Hop 1)', match: n => n.t === 'OLT' && (n.ch || 1) <= 1 },
+    { key: 'CAS',  label: 'TIER 6 — Cascade OLTs (Hop 2 / Hop 3)', match: n => n.t === 'OLT' && (n.ch || 0) >= 2 }
+  ];
+
+  // Keep only non-empty tiers
+  const activeTiers = [];
+  TIER_ORDER.forEach(tr => {
+    let items = Array.from(visibleIds).map(id => nodeMap[id]).filter(Boolean).filter(tr.match);
+    // Deduplicate/sort cleanly
+    items.sort((a,b) => (a.hop||0)-(b.hop||0) || a.id.localeCompare(b.id));
+    // Cap super-wide tiers on PN view cleanly with note
+    if (items.length > 0) activeTiers.push({ ...tr, items });
+  });
+
+  // Mini KPI header
+  const allClusterOlts = allNodes.filter(o => isOltAllowed(o) && (site.tier==='DN'||site.tier==='Sub-AN' ? o.dn===site.code : (site.tier==='CPE' ? o.pcpe===site.code : (site.tier==='OLT' ? o.id===site.code : true))));
+  const totalOnu = allClusterOlts.reduce((s, o) => s + (o.onu || 0), 0);
+  document.getElementById('canvas-title').textContent = `${site.tier}: ${site.code} (${site.area})`;
+  document.getElementById('canvas-subtitle').textContent =
+    `${isOltOnly ? 'Plane 2: OLT & SW Uplink Only' : 'Plane 1: All Technologies'} • แสดง ${visibleIds.size} อุปกรณ์บนผัง`;
+  document.getElementById('site-mini-kpis').innerHTML = `
+    <span class="badge b-${site.tier}">${site.tier}</span>
+    <span class="badge b-OLT">${allClusterOlts.length} FTTH OLTs • ${totalOnu.toLocaleString()} ONUs</span>
+    ${cpeListForDrawer.length ? `<span class="badge b-CPE">${cpeListForDrawer.length} CPEs</span>` : ''}
+  `;
+
+  // ── QCLAB VISIO/CANVA HORIZONTAL LEFT-TO-RIGHT TREE LAYOUT ────────────────
+  const cardW = 212, baseCardH = 74, subColGapX = 24, tierGapX = 215;
+  const maxPerSubCol = 10;
+
+  // Pre-count inter-tier edges per node so high fan-out routers get taller cards (zero port-label overlap!)
+  const nodeDegree = {};
+  edges.forEach(e => {
+    if (!visibleIds.has(e.a) || !visibleIds.has(e.b)) return;
+    nodeDegree[e.a] = (nodeDegree[e.a] || 0) + 1;
+    nodeDegree[e.b] = (nodeDegree[e.b] || 0) + 1;
+  });
+
+  const getCardH = (n) => {
+    if (['AN','PN','DN','Sub-AN','AGN','RN'].includes(n.t)) {
+      const deg = Math.min(10, Math.ceil((nodeDegree[n.id] || 0) / 1.8));
+      return Math.max(baseCardH, Math.min(126, 46 + deg * 13));
+    }
+    return baseCardH;
+  };
+
+  // Measure column widths & heights
+  const tierCols = activeTiers.map(tr => {
+    const subCols = Math.ceil(tr.items.length / maxPerSubCol);
+    const rows = Math.ceil(tr.items.length / subCols);
+    const colGapY = tr.items.length <= 3 ? 42 : (tr.items.length <= 6 ? 22 : 16);
+    const boxW = subCols * cardW + (subCols - 1) * subColGapX + 38;
+    // Compute max sub-column stack height
+    let stackH = 0;
+    for (let sc = 0; sc < subCols; sc++) {
+      const slice = tr.items.slice(sc * rows, (sc + 1) * rows);
+      const h = slice.reduce((acc, n) => acc + getCardH(n), 0) + Math.max(0, slice.length - 1) * colGapY;
+      if (h > stackH) stackH = h;
+    }
+    return { ...tr, subCols, rows, colGapY, boxW, stackH };
+  });
+
+  const maxStackH = Math.max(460, ...tierCols.map(c => c.stackH));
+  const innerH = maxStackH + 92;
+  const totalH = innerH + 44;
+
+  const pos = {}; // nodeId -> { x, y, w, h, cx, cy, colIdx }
+  const groupBoxes = [];
+  let curX = 34;
+
+  tierCols.forEach((tc, colIdx) => {
+    const boxX = curX;
+    groupBoxes.push({ key: tc.key, label: `${tc.label} (${tc.items.length})`, x: boxX, y: 20, w: tc.boxW, h: innerH });
+
+    // If single Sub-AN/Grooming sits between AN and OLT, place near bottom so OLT cables don't pass behind it
+    const pushBottom = (tc.key === 'DIST' && tc.items.length === 1 && tc.items[0].t === 'Sub-AN' && activeTiers.some(t => t.key === 'OLT'));
+    for (let sc = 0; sc < tc.subCols; sc++) {
+      const slice = tc.items.slice(sc * tc.rows, (sc + 1) * tc.rows);
+      const colH = slice.reduce((acc, n) => acc + getCardH(n), 0) + Math.max(0, slice.length - 1) * tc.colGapY;
+      let curY = pushBottom ? (20 + innerH - colH - 28) : (58 + (innerH - 58 - colH) / 2);
+      slice.forEach(n => {
+        const ch = getCardH(n);
+        const x = boxX + 19 + sc * (cardW + subColGapX);
+        pos[n.id] = { x, y: curY, w: cardW, h: ch, cx: x + cardW/2, cy: curY + ch/2, colIdx };
+        curY += ch + tc.colGapY;
+      });
+    }
+
+    curX += tc.boxW + tierGapX;
+  });
+
+  const totalW = Math.max(1150, curX - tierGapX + 34);
+  STATE.contentBounds = { w: totalW, h: totalH };
+
+  // Build Visio/Canva SVG
+  const fontFam = "font-family=\"Tahoma, 'Noto Sans Thai', sans-serif\"";
+  let svg = SVG_SHADOW_DEFS;
+
+  // Dashed pastel group containers (exact QCLAB aesthetic)
+  const groupPalette = {
+    TOP:  { bg: '#F8FAFC', border: '#94A3B8', text: '#0F172A' },
+    MID:  { bg: '#F8FAFF', border: '#93C5FD', text: '#1E3A8A' },
+    DIST: { bg: '#F0FDFA', border: '#5EEAD4', text: '#115E59' },
+    CPE:  { bg: '#F8FAFC', border: '#CBD5E1', text: '#334155' },
+    OLT:  { bg: '#FFFBFB', border: '#FCA5A5', text: '#991B1B' },
+    CAS:  { bg: '#FAF7FF', border: '#D8B4FE', text: '#581C87' },
+  };
+  groupBoxes.forEach(gb => {
+    const gp = groupPalette[gb.key] || groupPalette.CPE;
+    svg += `<rect x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="12" fill="${gp.bg}" stroke="${gp.border}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    svg += `<text x="${gb.x + gb.w - 12}" y="${gb.y + 19}" ${fontFam} text-anchor="end" font-size="10" font-weight="700" fill="${gp.text}" opacity="0.85">${escHtml(gb.label)}</text>`;
+  });
+
+  // Aggregate parallel edges between same node pairs
+  const pairEdges = {};
+  edges.forEach(e => {
+    if (!pos[e.a] || !pos[e.b]) return;
+    const pa = pos[e.a], pb = pos[e.b];
+    // Canonical left -> right ordering
+    let src = e.a, dst = e.b, sp = e.ap, dp = e.bp;
+    if (pa.x > pb.x || (pa.x === pb.x && pa.y > pb.y)) {
+      src = e.b; dst = e.a; sp = e.bp; dp = e.ap;
+    }
+    const k = `${src}||${dst}`;
+    (pairEdges[k] = pairEdges[k] || []).push({ src, dst, sp, dp, spd: e.sp });
+  });
+
+  // Count fan-out / fan-in per node to stagger anchor points cleanly (like QCLAB!)
+  const outList = {}, inList = {};
+  Object.keys(pairEdges).forEach(k => {
+    const [s, d] = k.split('||');
+    if (pos[s].x === pos[d].x) return; // same-column ICL handled separately
+    (outList[s] = outList[s] || []).push(d);
+    (inList[d]  = inList[d]  || []).push(s);
+  });
+  Object.values(outList).forEach(arr => arr.sort((a,b) => pos[a].cy - pos[b].cy));
+  Object.values(inList).forEach(arr => arr.sort((a,b) => pos[a].cy - pos[b].cy));
+
+  // Draw Connectors (smooth horizontal cubic Bézier + Port Labels + Speed Pills)
+  const pillsSvg = [];
+  Object.entries(pairEdges).forEach(([k, list]) => {
+    const [src, dst] = k.split('||');
+    const ps = pos[src], pd = pos[dst];
+    const st = formatSpeedPill(list.map(x => ({ sp: x.spd })));
+    const srcPorts = summarizePorts(list.map(x => x.sp));
+    const dstPorts = summarizePorts(list.map(x => x.dp));
+
+    if (Math.abs(ps.x - pd.x) < 10) {
+      // Same-column vertical link (e.g. AN-EKC21-1 <-> AN-EKC21-2 ICL!)
+      const top = ps.y < pd.y ? ps : pd;
+      const bot = ps.y < pd.y ? pd : ps;
+      const x = top.cx, y1 = top.y + top.h, y2 = bot.y;
+      svg += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash}/>`;
+      const my = (y1 + y2) / 2;
+      const pw = Math.max(38, st.label.length * 7 + 12);
+      pillsSvg.push(
+        `<rect x="${x-pw/2}" y="${my-8.5}" width="${pw}" height="17" rx="8.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.3"/>` +
+        `<text x="${x}" y="${my+3.2}" ${fontFam} text-anchor="middle" font-size="9" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
+      );
+      return;
+    }
+
+    const oi = (outList[src] || []).indexOf(dst);
+    const on = Math.max(1, (outList[src] || []).length);
+    const ii = (inList[dst]  || []).indexOf(src);
+    const inN = Math.max(1, (inList[dst]  || []).length);
+
+    const dyS = on === 1 ? 0.5 : (0.20 + (0.68 * oi) / (on - 1));
+    const dyD = inN === 1 ? 0.5 : (0.26 + (0.52 * ii) / (inN - 1));
+
+    const x1 = ps.x + ps.w, y1 = ps.y + ps.h * dyS;
+    const x2 = pd.x,        y2 = pd.y + pd.h * dyD;
+    const dx = Math.max(55, (x2 - x1) * 0.46);
+
+    svg += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1+dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2-dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash}/>`;
+
+    // Endpoint port labels (only when diagram isn't ultra-dense)
+    const showPortLabels = Object.keys(pairEdges).length <= 36;
+    if (showPortLabels) {
+      if (srcPorts) {
+        svg += `<text x="${(x1+6).toFixed(1)}" y="${(y1-3).toFixed(1)}" ${fontFam} font-size="8.2" font-weight="600" fill="#334155">${escHtml(srcPorts)}</text>`;
+      }
+      if (dstPorts) {
+        svg += `<text x="${(x2-6).toFixed(1)}" y="${(y2-3).toFixed(1)}" ${fontFam} text-anchor="end" font-size="8.2" font-weight="600" fill="#334155">${escHtml(dstPorts)}</text>`;
+      }
+    }
+
+    // Speed pill positioned along curve (staggered to avoid crossing overlaps)
+    if (Object.keys(pairEdges).length <= 48) {
+      const t = (on > 2) ? (0.35 + 0.30 * ((oi + ii) % 3) / 2) : 0.5;
+      const mt = 1 - t;
+      const mx = mt*mt*mt*x1 + 3*mt*mt*t*(x1+dx) + 3*mt*t*t*(x2-dx) + t*t*t*x2;
+      const my = mt*mt*mt*y1 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y2;
+      const pw = Math.max(34, st.label.length * 6.5 + 12);
+      pillsSvg.push(
+        `<rect x="${(mx-pw/2).toFixed(1)}" y="${(my-8.5).toFixed(1)}" width="${pw}" height="17" rx="8.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.3"/>` +
+        `<text x="${mx.toFixed(1)}" y="${(my+3.2).toFixed(1)}" ${fontFam} text-anchor="middle" font-size="9" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
+      );
+    }
+  });
+  svg += pillsSvg.join('');
+
+  // Draw Nodes (Exact QCLAB Visio/Canva Card Style)
+  tierCols.forEach(tc => {
+    tc.items.forEach(n => {
+      const p = pos[n.id];
+      const isFocus = (n.id === site.code || n.sc === site.code);
+      const vs = getVisioStyle(n);
+
+      const lineSub = n.t === 'OLT'
+        ? `${n.m || 'OLT'} • ${(n.onu||0).toLocaleString()} ONU (${n.pu}/${n.pt})`
+        : (n.t === 'CPE' ? `${n.m || 'CPE'}${n.rg ? ' • ' + trunc(n.rg, 13) : ''}` : `${n.v || ''} ${n.m || n.rt}`.trim());
+      const lineIp = n.t === 'OLT'
+        ? `${n.ip || '-'}  •  Peak ${n.mi}%`
+        : (n.t === 'CPE' ? `${n.ip || '-'}${n.oltc ? ' • ' + n.oltc + ' OLT' : ''}` : (n.ip || '-'));
+
+      const bodyCenterY = p.y + 19 + (p.h - 19) / 2;
+      svg += `
+        <g class="svg-node ${isFocus ? 'selected' : ''}" data-nid="${esc(n.id)}" filter="url(#cardShadow)"
+           onclick="inspectClusterNode('${esc(n.id)}')"
+           ondblclick="jumpFromNode('${esc(n.id)}')">
+          <rect class="card-bg" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9"
+                fill="${vs.bg}" stroke="${isFocus ? '#0284C7' : vs.color}" stroke-width="${isFocus ? 2.6 : 1.8}"/>
+          <path d="M ${p.x+9} ${p.y} H ${p.x+p.w-9} Q ${p.x+p.w} ${p.y} ${p.x+p.w} ${p.y+9} V ${p.y+19} H ${p.x} V ${p.y+9} Q ${p.x} ${p.y} ${p.x+9} ${p.y} Z" fill="${vs.color}"/>
+          <text x="${p.x+9}" y="${p.y+13}" ${fontFam} fill="#FFFFFF" font-size="8.6" font-weight="700">${escHtml(trunc(vs.label, 28))}</text>
+          <text x="${p.x+p.w/2}" y="${(bodyCenterY-10).toFixed(1)}" ${fontFam} fill="#0F172A" font-size="11" font-weight="700" text-anchor="middle">${escHtml(trunc(n.id, 26))}</text>
+          <text x="${p.x+p.w/2}" y="${(bodyCenterY+4).toFixed(1)}" ${fontFam} fill="#475569" font-size="8.6" text-anchor="middle">${escHtml(trunc(lineSub, 34))}</text>
+          <text x="${p.x+p.w/2}" y="${(bodyCenterY+18).toFixed(1)}" ${fontFam} fill="${vs.color}" font-size="9.2" font-weight="700" text-anchor="middle">${escHtml(trunc(lineIp, 32))}</text>
+        </g>
+      `;
+    });
+  });
+
+  document.getElementById('svg-root').innerHTML = svg;
+
+  // Render CPE Rings Drawer below canvas if CPEs exist
+  renderRingsDrawer(site, cpeListForDrawer, grp);
+
+  // Select default focus node in Inspector
+  const defaultNode = allNodes.find(n => n.id === site.code || n.sc === site.code) || allNodes.find(n => visibleIds.has(n.id));
+  if (defaultNode) inspectClusterNode(defaultNode.id);
+}
+
+function renderRingsDrawer(site, cpes, grp) {
+  const drawer = document.getElementById('rings-drawer');
+  if (!cpes || cpes.length === 0) {
+    drawer.classList.add('hidden');
+    return;
+  }
+  drawer.classList.remove('hidden');
+  const byRing = {};
+  cpes.forEach(c => {
+    const r = c.rg || 'Unassigned / Direct';
+    (byRing[r] = byRing[r] || []).push(c);
+  });
+  const ringKeys = Object.keys(byRing).sort((a, b) => {
+    const oa = byRing[a].reduce((s,c)=>s+(c.oltc||0),0);
+    const ob = byRing[b].reduce((s,c)=>s+(c.oltc||0),0);
+    return ob - oa || a.localeCompare(b);
+  });
+
+  document.getElementById('rings-title').textContent =
+    `รายการ CPE Rings ภายใต้ ${site.code} (${ringKeys.length} Rings • ${cpes.length} CPEs — คลิกที่ CPE เพื่อเด้งเข้าผังของ CPE นั้น)`;
+
+  document.getElementById('rings-grid').innerHTML = ringKeys.slice(0, 60).map(rk => {
+    const nodes = byRing[rk].sort((a,b) => (a.hop||0) - (b.hop||0) || a.id.localeCompare(b.id));
+    const oltSum = nodes.reduce((s,c)=>s+(c.oltc||0),0);
+    return `
+      <div class="ring-box">
+        <div class="rh">
+          <span>${escHtml(rk)} <span style="color:var(--muted);font-weight:400;font-size:11px;">(${escHtml(nodes[0].rgt || 'Ring')})</span></span>
+          <span class="badge ${oltSum>0?'b-OLT':'b-CPE'}">${nodes.length} CPE • ${oltSum} OLT</span>
+        </div>
+        ${nodes.map(c => `
+          <div class="cpe-row" onclick="openSite('${esc(c.a)}','CPE','${esc(c.id)}','${esc(grp.group_key)}')">
+            <span><strong>H${c.hop||'-'}</strong> <span style="color:#67e8f9;">${escHtml(c.id)}</span></span>
+            <span style="color:${c.oltc>0?'#34d399':'var(--muted)'};font-weight:${c.oltc>0?700:400};">${c.oltc>0 ? c.oltc+' OLT' : escHtml(c.m||'')}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleRingsBox() {
+  const g = document.getElementById('rings-grid');
+  g.style.display = (g.style.display === 'none') ? 'grid' : 'none';
+}
+
+function inspectClusterNode(devId) {
+  const grp = STATE.currentGroup;
+  const n = (grp.nodes || []).find(x => x.id === devId);
+  if (!n) return;
+  highlightSvgNode(devId);
+
+  const myLinks = (grp.edges || []).filter(e => e.a === devId || e.b === devId).map(e => {
+    const isA = e.a === devId;
+    return { lp: isA ? e.ap : e.bp, dst: isA ? e.b : e.a, rp: isA ? e.bp : e.ap, sp: e.sp };
+  });
+
+  const canJump = !(STATE.currentSite.code === n.id || STATE.currentSite.code === n.sc);
+  const jumpBtn = canJump ? `
+    <div style="margin:10px 0;">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="jumpFromNode('${esc(n.id)}')">
+        🚀 เด้งเข้าหน้า Topology ของ ${escHtml(n.t === 'OLT' || n.t === 'CPE' ? n.id : (n.sc || n.id))} →
+      </button>
+    </div>` : '';
+
+  let extraKv = '';
+  if (n.t === 'OLT') {
+    extraKv = `
+      <div class="k">OLT Type</div><div class="v">${escHtml(n.ot || '-')} ${n.ch >= 2 ? `<span class="badge" style="background:#881337;color:#fda4af;">Cascade Hop ${n.ch}</span>` : '(Direct Hop 1)'}</div>
+      <div class="k">PON Used</div><div class="v">${n.pu} / ${n.pt} ports</div>
+      <div class="k">ONU Count</div><div class="v" style="color:#34d399;font-weight:700;">${(n.onu||0).toLocaleString()}</div>
+      <div class="k">Peak Util</div><div class="v">In ${n.mi}% / Out ${n.mo}%</div>
+      ${n.pcpe ? `<div class="k">Parent CPE</div><div class="v">${escHtml(n.pcpe)}</div>` : ''}
+      ${n.polt ? `<div class="k">OLT ตัวแม่</div><div class="v" style="color:#fda4af;">${escHtml(n.polt)}</div>` : ''}
+    `;
+  } else if (n.t === 'CPE') {
+    extraKv = `
+      <div class="k">Ring / Hop</div><div class="v">${escHtml(n.rg || '-')} (${escHtml(n.rgt || '-')}, Hop ${n.hop || '-'})</div>
+      <div class="k">A / B Homing</div><div class="v" style="font-size:11px;">${escHtml(n.ah || '-')}<br>${escHtml(n.bh || '-')}</div>
+      <div class="k">Attached OLTs</div><div class="v" style="color:#34d399;font-weight:700;">${n.oltc || 0}</div>
+    `;
+  }
+  if (n.svc && Object.keys(n.svc).length) {
+    extraKv += `<div class="k">Other Tech</div><div class="v">${Object.entries(n.svc).map(([k,v])=>`${k}: ${v} ports`).join(', ')}</div>`;
+  }
+
+  document.getElementById('inspector-body').innerHTML = `
+    <div class="ins-title">${escHtml(n.id)}</div>
+    <span class="badge b-${n.t}">${n.rt}</span> <span class="badge b-${n.a}">${n.a}</span>
+    ${jumpBtn}
+    <div class="kv">
+      <div class="k">IP Address</div><div class="v"><code>${escHtml(n.ip || '-')}</code></div>
+      <div class="k">Vendor/Model</div><div class="v">${escHtml(n.v)} ${escHtml(n.m)}</div>
+      <div class="k">Hierarchy</div><div class="v">${escHtml([n.agn, n.an, n.dn].filter(Boolean).join(' › ') || '-')}</div>
+      ${n.pv ? `<div class="k">Location</div><div class="v">${escHtml(n.dt)} ${escHtml(n.pv)}</div>` : ''}
+      <div class="k">Status/Uptime</div><div class="v">${escHtml(n.st || '-')} (${n.up || 0} วัน)</div>
+      ${extraKv}
+    </div>
+    <h3 style="margin-top:12px;">Active Links (${myLinks.length})</h3>
+    ${myLinks.length === 0 ? '<div style="color:var(--muted);font-size:12px;">ไม่มีข้อมูลลิงก์ในกลุ่มนี้</div>' : `
+      <table class="mini-tbl">
+        <thead><tr><th>Local</th><th>Remote Device</th><th>Remote Port</th><th>Spd</th></tr></thead>
+        <tbody>
+          ${myLinks.slice(0, 60).map(l => `
+            <tr class="click-row" onclick="inspectClusterNode('${esc(l.dst)}')">
+              <td>${escHtml(l.lp || '-')}</td>
+              <td style="color:#67e8f9;font-weight:600;">${escHtml(l.dst)}</td>
+              <td>${escHtml(l.rp || '-')}</td>
+              <td>${escHtml(l.sp || '-')}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    `}
+  `;
+}
+
+function jumpFromNode(devId) {
+  const grp = STATE.currentGroup;
+  const n = (grp.nodes || []).find(x => x.id === devId);
+  if (!n) return;
+  if (n.t === 'AGN' || n.t === 'RN') {
+    const s = SITE_BY_KEY[`${n.a}|${n.t}|${n.sc}`];
+    if (s) return openSite(s.a, s.t, s.c, s.gk);
+  }
+  if (n.t === 'AN' || n.t === 'PN' || n.t === 'DN' || n.t === 'Sub-AN') {
+    const s = SITE_BY_KEY[`${n.a}|${n.t}|${n.sc}`];
+    if (s) return openSite(s.a, s.t, s.c, s.gk);
+  }
+  openSite(n.a, n.t, n.id, grp.group_key);
+}
+
+function highlightSvgNode(nid) {
+  STATE.selectedNodeId = nid;
+  document.querySelectorAll('#svg-root .svg-node').forEach(el => {
+    el.classList.toggle('selected', el.getAttribute('data-nid') === nid);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CANVAS PAN / ZOOM / EXPORT SVG
+// ═══════════════════════════════════════════════════════════════════════════
+function setupCanvasPanZoom() {
+  const vp = document.getElementById('canvas-viewport');
+  let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+  vp.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.svg-node')) return;
+    dragging = true; sx = e.clientX; sy = e.clientY; ox = STATE.tf.x; oy = STATE.tf.y;
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    STATE.tf.x = ox + (e.clientX - sx);
+    STATE.tf.y = oy + (e.clientY - sy);
+    applySvgTransform();
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+
+  vp.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    zoomCanvas(factor, e.offsetX, e.offsetY);
+  }, { passive: false });
+}
+
+function applySvgTransform() {
+  const root = document.getElementById('svg-root');
+  root.setAttribute('transform', `translate(${STATE.tf.x.toFixed(1)},${STATE.tf.y.toFixed(1)}) scale(${STATE.tf.k.toFixed(3)})`);
+}
+
+function zoomCanvas(factor, cx, cy) {
+  const vp = document.getElementById('canvas-viewport');
+  const px = cx ?? vp.clientWidth / 2;
+  const py = cy ?? vp.clientHeight / 2;
+  const nk = Math.max(0.2, Math.min(3.0, STATE.tf.k * factor));
+  const ratio = nk / STATE.tf.k;
+  STATE.tf.x = px - (px - STATE.tf.x) * ratio;
+  STATE.tf.y = py - (py - STATE.tf.y) * ratio;
+  STATE.tf.k = nk;
+  applySvgTransform();
+}
+
+function fitCanvas() {
+  const vp = document.getElementById('canvas-viewport');
+  const vw = Math.max(300, vp.clientWidth), vh = Math.max(300, vp.clientHeight);
+  const bw = STATE.contentBounds.w, bh = STATE.contentBounds.h;
+  const k = Math.min(1.15, Math.min((vw - 24) / bw, (vh - 24) / bh));
+  STATE.tf.k = Math.max(0.25, k);
+  STATE.tf.x = (vw - bw * STATE.tf.k) / 2;
+  STATE.tf.y = Math.max(10, (vh - bh * STATE.tf.k) / 2);
+  applySvgTransform();
+}
+
+function exportTopologyPDF() {
+  const bw = STATE.contentBounds.w, bh = STATE.contentBounds.h;
+  const inner = document.getElementById('svg-root').innerHTML;
+  const s = STATE.currentSite || { area: '', tier: 'SITE', code: 'TOPOLOGY' };
+  const planeTitle = STATE.plane === 'olt'
+    ? 'PLANE 2 — OLT & SW UPLINK ONLY (PURE FTTH)'
+    : 'PLANE 1 — ALL TECHNOLOGIES (FULL NETWORK)';
+  const asOf = CATALOG?.meta?.as_of || '30/12/2026';
+  const titleText = `${s.code} (${s.area} • ${s.tier}) — NETWORK TOPOLOGY`;
+
+  const printHtml = `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<title>${escHtml(titleText)}</title>
+<style>
+  @page { size: A3 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 420mm; height: 297mm; overflow: hidden;
+    font-family: 'Tahoma', 'Noto Sans Thai', 'Thonburi', sans-serif;
+    background: #F8FAFC;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    display: flex; flex-direction: column;
+  }
+  .hdr {
+    height: 15mm; background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
+    color: #FFFFFF; padding: 0 10mm;
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .hdr-title { font-size: 16pt; font-weight: 700; letter-spacing: 0.3px; }
+  .hdr-sub { font-size: 9pt; color: #CBD5E1; margin-top: 1mm; }
+  .asof {
+    background: rgba(14,165,233,0.16); border: 1px solid #38BDF8;
+    border-radius: 6px; padding: 2mm 5mm; text-align: center;
+  }
+  .asof-l { font-size: 7pt; color: #94A3B8; letter-spacing: 0.6px; }
+  .asof-v { font-size: 10pt; font-weight: 700; color: #38BDF8; }
+  .stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 4mm 6mm;
+    background-color: #F8FAFC;
+    background-image: radial-gradient(#CBD5E1 0.85px, transparent 0.85px);
+    background-size: 18px 18px; overflow: hidden;
+  }
+  .stage svg { max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
+  .ftr {
+    height: 12mm; background: #FFFFFF; border-top: 1px solid #CBD5E1;
+    padding: 0 10mm; display: flex; align-items: center; justify-content: space-between;
+    font-size: 8.5pt; color: #334155; flex-shrink: 0;
+  }
+  .leg { display: flex; align-items: center; gap: 12px; }
+  .leg span { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .ln10 { width: 24px; border-top: 2px solid #334155; }
+  .ln20 { width: 24px; border-top: 2.8px solid #1D4ED8; }
+  .ln1  { width: 24px; border-top: 2px dashed #EA580C; }
+  .vp { padding: 2px 7px; border-radius: 4px; color: #fff; font-size: 7.5pt; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <div class="hdr-title">${escHtml(titleText)}</div>
+      <div class="hdr-sub">${escHtml(planeTitle)} | True FBB Physical Ports &amp; Link Speed Topology</div>
+    </div>
+    <div class="asof">
+      <div class="asof-l">AS OF DATE</div>
+      <div class="asof-v">${escHtml(asOf)}</div>
+    </div>
+  </div>
+  <div class="stage">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${bw} ${bh}" preserveAspectRatio="xMidYMid meet">
+      ${inner}
+    </svg>
+  </div>
+  <div class="ftr">
+    <div class="leg">
+      <span><i class="ln10"></i> 10G (Single)</span>
+      <span><i class="ln20"></i> 2x10G / LAG</span>
+      <span><i class="ln1"></i> 1G Link</span>
+    </div>
+    <div class="leg">
+      <span class="vp" style="background:#0F172A">CORE / AGN / RN</span>
+      <span class="vp" style="background:#1D4ED8">AN / PN</span>
+      <span class="vp" style="background:#0F766E">DN / SUB-AN</span>
+      <span class="vp" style="background:#CC3311">HUAWEI</span>
+      <span class="vp" style="background:#004488">ZTE</span>
+      <span class="vp" style="background:#117766">FIBERHOME</span>
+      <span class="vp" style="background:#EE7733">RAISECOM</span>
+      <span class="vp" style="background:#C49A28">DASAN</span>
+      <span class="vp" style="background:#882255">NOKIA</span>
+      <span class="vp" style="background:#33BBEE">GCOM</span>
+    </div>
+  </div>
+  <script>window.onload = () => { setTimeout(() => { window.print(); }, 250); };<\/script>
+</body>
+</html>`;
+
+  const w = window.open('', '_blank', 'width=1400,height=920');
+  if (!w) {
+    alert('เบราว์เซอร์บล็อกหน้าต่าง Popup — กรุณาอนุญาต Popup สำหรับหน้านี้เพื่อ Save เป็น PDF ครับ');
+    return;
+  }
+  w.document.open();
+  w.document.write(printHtml);
+  w.document.close();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function esc(s) {
+  return String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+}
+function trunc(s, n) {
+  s = String(s ?? '');
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
