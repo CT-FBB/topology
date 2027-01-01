@@ -501,9 +501,9 @@ table.mini-tbl tr.click-row:hover { background: rgba(6, 182, 212, 0.12); }
 
 </main>
 
-<!-- Data Scripts (work seamlessly on file:// AND http://) -->
-<script src="data/catalog.js"></script>
-<script src="data/cpe_index.js"></script>
+<!-- Data Scripts (7 flat files total — works on file:// AND GitHub Pages!) -->
+<script src="catalog.js"></script>
+<script src="cpe_index.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
 // STATE & JSONP GROUP LOADER
@@ -528,28 +528,89 @@ const STATE = {
 };
 
 const GROUP_CACHE = {};
-const GROUP_WAITERS = {};
+const SHARD_RAW = {};      // group_key -> gzip b64 string (populated when shard loads)
+const SHARD_LOADED = {};   // shardFilename -> true
+const SHARD_WAITERS = {};  // shardFilename -> [resolveFn]
 
-window.__TOPO_GROUP_CB = function(gk, payload) {
-  GROUP_CACHE[gk] = payload;
-  if (GROUP_WAITERS[gk]) {
-    GROUP_WAITERS[gk].forEach(fn => fn(payload));
-    delete GROUP_WAITERS[gk];
+window.__TOPO_SHARD_CB = function(shardName, mapObj) {
+  Object.assign(SHARD_RAW, mapObj);
+  SHARD_LOADED[shardName] = true;
+  if (SHARD_WAITERS[shardName]) {
+    SHARD_WAITERS[shardName].forEach(fn => fn());
+    delete SHARD_WAITERS[shardName];
   }
 };
 
-function loadGroup(gk) {
+function ensureShard(shardName) {
   return new Promise((resolve, reject) => {
-    if (GROUP_CACHE[gk]) return resolve(GROUP_CACHE[gk]);
-    if (!GROUP_WAITERS[gk]) GROUP_WAITERS[gk] = [];
-    GROUP_WAITERS[gk].push(resolve);
-    if (GROUP_WAITERS[gk].length === 1) {
+    if (SHARD_LOADED[shardName]) return resolve();
+    if (!SHARD_WAITERS[shardName]) SHARD_WAITERS[shardName] = [];
+    SHARD_WAITERS[shardName].push(resolve);
+    if (SHARD_WAITERS[shardName].length === 1) {
       const s = document.createElement('script');
-      s.src = `data/groups/${encodeURIComponent(gk)}.js`;
-      s.onerror = () => reject(new Error('Failed to load group: ' + gk));
+      s.src = shardName;
+      s.onerror = () => reject(new Error('Failed to load shard: ' + shardName));
       document.head.appendChild(s);
     }
   });
+}
+
+async function gunzipB64(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const ds = new DecompressionStream('gzip');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  const txt = await new Response(stream).text();
+  return JSON.parse(txt);
+}
+
+function unpackNodeArr(a) {
+  if (!Array.isArray(a)) return a;
+  const o = {
+    id: a[0], ip: a[1], v: a[2], m: a[3], t: a[4], rt: a[5], a: a[6], sc: a[7],
+    agn: a[8], an: a[9], dn: a[10], rg: a[11], rgt: a[12], hop: a[13],
+    ah: a[14], bh: a[15], pv: a[16], dt: a[17], up: a[18], st: a[19],
+    oltc: a[20] || 0
+  };
+  if (a[21]) o.svc = a[21];
+  if (a[22]) {
+    const e = a[22];
+    o.ftth = e[0]; o.ot = e[1]; o.pu = e[2]; o.pt = e[3]; o.onu = e[4];
+    o.mi = e[5]; o.mo = e[6]; o.ch = e[7]; o.pcpe = e[8]; o.polt = e[9];
+  }
+  return o;
+}
+
+function unpackGroup(payload) {
+  if (!payload || payload.fmt !== 2) return payload;
+  if (payload.kind === 'hub') {
+    payload.hub_nodes = (payload.hub_nodes || []).map(unpackNodeArr);
+    return payload;
+  }
+  const nodes = (payload.nodes || []).map(unpackNodeArr);
+  const edges = (payload.edges || []).map(e => ({
+    a: nodes[e[0]] ? nodes[e[0]].id : '',
+    b: nodes[e[1]] ? nodes[e[1]].id : '',
+    ap: e[2], bp: e[3], sp: e[4], src: e[5]
+  }));
+  payload.nodes = nodes;
+  payload.edges = edges;
+  return payload;
+}
+
+async function loadGroup(gk) {
+  if (GROUP_CACHE[gk]) return GROUP_CACHE[gk];
+  const shardMap = window.__TOPO_SHARD_MAP || {};
+  const shardName = shardMap[gk];
+  if (!shardName) throw new Error('Group not found in shard map: ' + gk);
+  await ensureShard(shardName);
+  const b64 = SHARD_RAW[gk];
+  if (!b64) throw new Error('Group missing in shard ' + shardName + ': ' + gk);
+  const raw = await gunzipB64(b64);
+  const unpacked = unpackGroup(raw);
+  GROUP_CACHE[gk] = unpacked;
+  return unpacked;
 }
 
 // Lookup maps built once on startup
@@ -558,12 +619,34 @@ let CPE_INDEX = [];
 let SITE_BY_KEY = {};  // "AREA|TIER|CODE" -> site obj
 let OLT_BY_NAME = {};  // oltName -> olt array
 
-function initApp() {
-  CATALOG = window.__TOPO_CATALOG;
-  CPE_INDEX = window.__TOPO_CPE_INDEX || [];
+async function initApp() {
+  try {
+    if (window.__TOPO_CATALOG_GZ) {
+      CATALOG = await gunzipB64(window.__TOPO_CATALOG_GZ);
+      window.__TOPO_CATALOG_GZ = null;
+    } else {
+      CATALOG = window.__TOPO_CATALOG;
+    }
+    if (window.__TOPO_CPE_INDEX_GZ) {
+      CPE_INDEX = await gunzipB64(window.__TOPO_CPE_INDEX_GZ);
+      window.__TOPO_CPE_INDEX_GZ = null;
+    } else {
+      CPE_INDEX = window.__TOPO_CPE_INDEX || [];
+    }
+  } catch (err) {
+    document.getElementById('meta-asof').textContent = 'ถอดรหัสข้อมูลไม่สำเร็จ: ' + err.message;
+    return;
+  }
   if (!CATALOG) {
     document.getElementById('meta-asof').textContent = 'ไม่พบ data/catalog.js';
     return;
+  }
+  // Unpack compact array-formatted sites if fmt===2
+  if (CATALOG.fmt === 2 && CATALOG.sites.length && Array.isArray(CATALOG.sites[0])) {
+    CATALOG.sites = CATALOG.sites.map(s => ({
+      a: s[0], t: s[1], c: s[2], agn: s[3], an: s[4], dn: s[5],
+      gk: s[6], ip: s[7], m: s[8], dc: s[9], olt: s[10], onu: s[11], ca: s[12], co: s[13]
+    }));
   }
   CATALOG.sites.forEach(s => { SITE_BY_KEY[`${s.a}|${s.t}|${s.c}`] = s; });
   CATALOG.olts.forEach(o => { OLT_BY_NAME[o[0]] = o; });
