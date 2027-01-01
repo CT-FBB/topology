@@ -9,313 +9,319 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface2: #1e293b;
-  --surface3: #273549;
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.32);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --cyan: #06b6d4;
-  --blue: #3b82f6;
-  --indigo: #6366f1;
-  --purple: #a855f7;
-  --teal: #14b8a6;
-  --green: #10b981;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
-  --canvas-bg: #0f172a;
+  --bg: #FEFCE8;
+  --surface: #FFFFFF;
+  --surface2: #FFFBEB;
+  --surface3: #FEF3C7;
+  --border: #E7DEC0;
+  --border-strong: #D6C79C;
+  --text: #1E293B;
+  --muted: #64748B;
+  --cyan: #0284C7;
+  --blue: #2563EB;
+  --indigo: #4F46E5;
+  --purple: #7C3AED;
+  --teal: #0D9488;
+  --green: #059669;
+  --amber: #D97706;
+  --rose: #E11D48;
+  --canvas-bg: #FFFDF2;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Tahoma', 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
+  font-size: 14.5px;
   min-height: 100vh;
-  line-height: 1.45;
+  line-height: 1.5;
   overflow-x: hidden;
 }
 
-/* ── Top Sticky Command Bar ─────────────────────────────────────────────── */
+/* ── Top Sticky Command Bar (Light Warm Cream — No Dark/Black) ──────────── */
 .topbar {
   position: sticky; top: 0; z-index: 100;
-  background: rgba(11, 17, 32, 0.92);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 22px;
+  background: linear-gradient(90deg, #FFFDF0 0%, #FEF9C3 100%);
+  border-bottom: 2px solid #E5D49B;
+  padding: 10px 20px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(180, 140, 20, 0.08);
 }
 .brand {
   display: flex; align-items: center; gap: 10px; cursor: pointer;
 }
 .brand-icon {
-  width: 34px; height: 34px; border-radius: 9px;
-  background: linear-gradient(135deg, var(--cyan), var(--indigo));
-  display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #fff;
-  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #D97706, #F59E0B);
+  display: grid; place-items: center; font-size: 20px; font-weight: 800; color: #fff;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.28);
 }
-.brand-title { font-family: 'Outfit', 'Noto Sans Thai', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-.brand-sub { font-size: 11px; color: var(--muted); }
+.brand-title { font-family: 'Outfit', 'Noto Sans Thai', sans-serif; font-size: 19px; font-weight: 800; color: #1E293B; letter-spacing: -0.01em; }
+.brand-sub { font-size: 12px; color: #64748B; }
 
 /* ── 2-Plane Switcher ───────────────────────────────────────────────────── */
 .plane-switch {
-  display: inline-flex; background: var(--surface2); border: 1px solid var(--border-strong);
+  display: inline-flex; background: #FFFFFF; border: 1.5px solid #D6C79C;
   border-radius: 10px; padding: 3px; gap: 4px;
 }
 .plane-btn {
-  border: none; background: transparent; color: var(--muted);
-  padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+  border: none; background: transparent; color: #475569;
+  padding: 8px 16px; border-radius: 7px; font-size: 13.5px; font-weight: 700;
   cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px;
   font-family: inherit;
 }
-.plane-btn:hover { color: var(--text); }
+.plane-btn:hover { color: #1E293B; background: #FEF9C3; }
 .plane-btn.active.p-all {
-  background: linear-gradient(135deg, #2563eb, #6366f1); color: #fff;
-  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+  background: linear-gradient(135deg, #2563EB, #4F46E5); color: #fff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
 }
 .plane-btn.active.p-olt {
-  background: linear-gradient(135deg, #059669, #06b6d4); color: #fff;
-  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+  background: linear-gradient(135deg, #059669, #0D9488); color: #fff;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
 }
 
 /* ── Global Quick-Jump Search ───────────────────────────────────────────── */
-.search-wrap { position: relative; min-width: 280px; flex: 1; max-width: 420px; }
+.search-wrap { position: relative; min-width: 300px; flex: 1; max-width: 450px; }
 .search-input {
-  width: 100%; padding: 8px 14px 8px 34px; border-radius: 9px;
-  border: 1px solid var(--border-strong); background: var(--surface2); color: var(--text);
-  font-size: 13px; font-family: inherit; outline: none; transition: border-color 0.15s;
+  width: 100%; padding: 9px 14px 9px 36px; border-radius: 9px;
+  border: 1.5px solid var(--border-strong); background: #FFFFFF; color: var(--text);
+  font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.15s;
 }
-.search-input:focus { border-color: var(--cyan); }
-.search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; pointer-events: none; }
+.search-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; font-size: 14px; pointer-events: none; }
 .search-dd {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
-  box-shadow: 0 16px 40px rgba(0,0,0,0.6); max-height: 420px; overflow-y: auto;
+  background: #FFFFFF; border: 1.5px solid var(--border-strong); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(100, 80, 20, 0.18); max-height: 440px; overflow-y: auto;
   display: none; z-index: 200;
 }
 .search-dd.open { display: block; }
 .s-item {
-  padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  border-bottom: 1px solid var(--border); cursor: pointer; font-size: 12.5px;
+  padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border-bottom: 1px solid #F3ECD3; cursor: pointer; font-size: 13.5px; color: var(--text);
 }
-.s-item:hover { background: var(--surface2); }
-.s-item .meta { font-size: 11px; color: var(--muted); }
+.s-item:hover { background: #FEF9C3; }
+.s-item .meta { font-size: 12px; color: var(--muted); }
 
-/* ── Main Container ─────────────────────────────────────────────────────── */
-.container { max-width: 1620px; margin: 0 auto; padding: 18px 22px 40px; }
+/* ── Main Container (Full Width Fit) ────────────────────────────────────── */
+.container { max-width: 100%; margin: 0 auto; padding: 14px 18px 24px; }
 .hidden { display: none !important; }
 
 /* ── Area Tabs & Cascading Filter Panel ─────────────────────────────────── */
 .area-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .area-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .area-tab {
-  padding: 8px 18px; border-radius: 9px; border: 1px solid var(--border-strong);
-  background: var(--surface); color: var(--muted); font-weight: 700; font-size: 13px;
+  padding: 9px 18px; border-radius: 9px; border: 1.5px solid var(--border-strong);
+  background: #FFFFFF; color: #475569; font-weight: 700; font-size: 14px;
   cursor: pointer; transition: all 0.15s; font-family: inherit;
 }
-.area-tab:hover { color: var(--text); border-color: var(--cyan); }
+.area-tab:hover { color: #1E293B; border-color: #D97706; background: #FFFBEB; }
 .area-tab.active {
-  background: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: var(--cyan);
+  background: #FEF08A; color: #713F12; border-color: #CA8A04;
 }
 .asof-pill {
-  font-size: 11.5px; color: var(--muted); background: var(--surface);
-  border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: #713F12; background: #FEF9C3;
+  border: 1px solid #E5D49B; padding: 6px 14px; border-radius: 999px;
 }
 
 /* ── KPI Row ────────────────────────────────────────────────────────────── */
 .kpi-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-  gap: 10px; margin-bottom: 16px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-bottom: 14px;
 }
 .kpi-card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
-  padding: 12px 14px; cursor: pointer; transition: all 0.15s; position: relative; overflow: hidden;
+  background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 11px;
+  padding: 13px 15px; cursor: pointer; transition: all 0.15s;
+  box-shadow: 0 2px 6px rgba(180, 140, 20, 0.05);
 }
-.kpi-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-.kpi-card.active-tier { border-color: var(--cyan); background: rgba(6, 182, 212, 0.08); }
-.kpi-card .k-lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-.kpi-card .k-val { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; margin-top: 2px; }
-.kpi-card .k-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.kpi-card:hover { border-color: #D97706; transform: translateY(-1px); background: #FFFDF5; }
+.kpi-card.active-tier { border-color: #CA8A04; background: #FEF9C3; }
+.kpi-card .k-lbl { font-size: 12px; color: #64748B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi-card .k-val { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800; margin-top: 2px; }
+.kpi-card .k-sub { font-size: 11.5px; color: #64748B; margin-top: 2px; }
 
 /* ── Cascading Drill-Down Filter Card ───────────────────────────────────── */
 .card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px; margin-bottom: 16px;
+  background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(180, 140, 20, 0.05);
 }
 .card-title {
-  font-size: 14px; font-weight: 700; margin-bottom: 12px;
+  font-size: 15.5px; font-weight: 700; margin-bottom: 12px; color: #1E293B;
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
 }
 .cascade-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px; align-items: end;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px; align-items: end;
 }
 .field label {
-  display: block; font-size: 11px; font-weight: 600; color: var(--muted);
-  margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em;
+  display: block; font-size: 12px; font-weight: 700; color: #475569;
+  margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.03em;
 }
 .field select, .field input {
-  width: 100%; padding: 8px 10px; border-radius: 8px;
-  border: 1px solid var(--border-strong); background: var(--surface2); color: var(--text);
-  font-size: 12.5px; font-family: inherit; outline: none;
+  width: 100%; padding: 9px 12px; border-radius: 8px;
+  border: 1.5px solid var(--border-strong); background: #FFFDF7; color: var(--text);
+  font-size: 14px; font-family: inherit; outline: none;
 }
-.field select:focus, .field input:focus { border-color: var(--cyan); }
+.field select:focus, .field input:focus { border-color: #D97706; background: #FFFFFF; }
 .btn {
-  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong);
-  background: var(--surface2); color: var(--text); font-size: 12.5px; font-weight: 600;
+  padding: 8px 15px; border-radius: 8px; border: 1.5px solid var(--border-strong);
+  background: #FFFBEB; color: #1E293B; font-size: 13.5px; font-weight: 700;
   cursor: pointer; transition: all 0.15s; font-family: inherit;
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
 }
-.btn:hover { background: var(--surface3); border-color: var(--cyan); }
+.btn:hover { background: #FEF3C7; border-color: #D97706; }
 .btn-primary {
-  background: linear-gradient(135deg, #06b6d4, #2563eb); border: none; color: #fff;
+  background: linear-gradient(135deg, #0284C7, #2563EB); border: none; color: #fff;
 }
-.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:hover { filter: brightness(1.07); }
 .btn-export {
-  background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff;
+  background: linear-gradient(135deg, #059669, #10B981); border: none; color: #fff;
 }
-.btn-export:hover { filter: brightness(1.08); }
+.btn-export:hover { filter: brightness(1.07); }
 
 /* ── Tier Pills ─────────────────────────────────────────────────────────── */
-.tier-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tier-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .t-pill {
-  padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-  border: 1px solid var(--border-strong); background: var(--surface2); color: var(--muted);
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  border: 1.5px solid var(--border-strong); background: #FFFDF7; color: #475569;
   cursor: pointer; transition: all 0.15s;
 }
-.t-pill:hover { color: var(--text); }
-.t-pill.active { background: var(--cyan); color: #042f2e; border-color: var(--cyan); }
+.t-pill:hover { color: #1E293B; background: #FEF9C3; }
+.t-pill.active { background: #D97706; color: #FFFFFF; border-color: #B45309; }
 
 /* ── Badges ─────────────────────────────────────────────────────────────── */
 .badge {
-  display: inline-block; padding: 2px 8px; border-radius: 999px;
-  font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
 }
-.b-AGN, .b-RN { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
-.b-AN, .b-PN  { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
-.b-DN, .b-Sub-AN { background: rgba(20, 184, 166, 0.2); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.4); }
-.b-CPE { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
-.b-OLT { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
-.b-BMA { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-.b-UPC { background: rgba(6, 182, 212, 0.16); color: #67e8f9; }
+.b-AGN, .b-RN { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
+.b-AN, .b-PN  { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+.b-DN, .b-Sub-AN { background: #CCFBF1; color: #115E59; border: 1px solid #5EEAD4; }
+.b-CPE { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+.b-OLT { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+.b-BMA { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+.b-UPC { background: #E0F2FE; color: #075985; border: 1px solid #7DD3FC; }
 
 /* ── Directory Table ────────────────────────────────────────────────────── */
 .table-wrap { overflow-x: auto; }
 table.dir-table {
-  width: 100%; border-collapse: collapse; font-size: 12.5px;
+  width: 100%; border-collapse: collapse; font-size: 14px;
 }
 table.dir-table th, table.dir-table td {
-  padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left;
+  padding: 10px 11px; border-bottom: 1px solid #EFE7CE; text-align: left;
 }
 table.dir-table th {
-  background: var(--surface2); color: var(--muted); font-size: 11px;
-  text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; user-select: none;
+  background: #FEF9C3; color: #713F12; font-size: 12.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer; user-select: none;
   white-space: nowrap;
 }
-table.dir-table th:hover { color: var(--text); }
+table.dir-table th:hover { background: #FEF08A; }
 table.dir-table tbody tr { cursor: pointer; transition: background 0.12s; }
-table.dir-table tbody tr:hover { background: rgba(6, 182, 212, 0.09); }
-.site-link { color: #67e8f9; font-weight: 700; text-decoration: none; }
+table.dir-table tbody tr:hover { background: #FFFBEB; }
+.site-link { color: #0369A1; font-weight: 700; text-decoration: none; }
 .site-link:hover { text-decoration: underline; }
 .pager {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-  margin-top: 12px; font-size: 12px; color: var(--muted);
+  margin-top: 12px; font-size: 13.5px; color: var(--muted);
 }
 
-/* ── VIEW 2: SITE TOPOLOGY VIEW ─────────────────────────────────────────── */
+/* ── VIEW 2: SITE TOPOLOGY VIEW (Screen-Fit Light Yellow Canvas) ────────── */
 .breadcrumb-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
-  padding: 10px 14px; margin-bottom: 14px;
+  background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 11px;
+  padding: 9px 14px; margin-bottom: 12px;
 }
-.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
 .crumb {
-  padding: 4px 10px; border-radius: 7px; background: var(--surface2);
-  color: #cbd5e1; cursor: pointer; font-weight: 600; transition: all 0.15s;
+  padding: 5px 11px; border-radius: 7px; background: #FFFBEB; border: 1px solid var(--border);
+  color: #334155; cursor: pointer; font-weight: 700; transition: all 0.15s;
 }
-.crumb:hover { background: var(--surface3); color: #fff; }
-.crumb.current { background: rgba(6, 182, 212, 0.2); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.4); }
-.crumb-sep { color: var(--muted); font-size: 12px; }
+.crumb:hover { background: #FEF08A; color: #1E293B; }
+.crumb.current { background: #FEF08A; color: #713F12; border: 1.5px solid #CA8A04; }
+.crumb-sep { color: #94A3B8; font-size: 14px; font-weight: 700; }
 
 .topo-layout {
-  display: grid; grid-template-columns: 1fr 370px; gap: 14px; align-items: start;
+  display: grid; grid-template-columns: 1fr 420px; gap: 14px; align-items: start;
 }
 @media (max-width: 1180px) { .topo-layout { grid-template-columns: 1fr; } }
 
 .canvas-panel {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px;
   overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 3px 12px rgba(180, 140, 20, 0.08);
 }
 .canvas-toolbar {
-  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  padding: 9px 14px; border-bottom: 1.5px solid var(--border);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  background: rgba(30, 41, 59, 0.5);
+  background: #FFFBEB;
 }
 .canvas-viewport {
-  position: relative; width: 100%; height: 680px; background: #F8FAFC;
-  background-image: radial-gradient(#CBD5E1 0.9px, transparent 0.9px);
-  background-size: 20px 20px;
+  position: relative; width: 100%; height: calc(100vh - 235px); min-height: 540px;
+  background: #FFFDF2;
+  background-image: radial-gradient(#DFD5B0 1px, transparent 1px);
+  background-size: 22px 22px;
   overflow: hidden; cursor: grab; user-select: none;
 }
 .canvas-viewport:active { cursor: grabbing; }
 .canvas-viewport svg { width: 100%; height: 100%; display: block; }
 .svg-node { cursor: pointer; }
 .svg-node rect.card-bg { transition: filter 0.15s, stroke-width 0.15s; }
-.svg-node:hover rect.card-bg { filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.2)); }
-.svg-node.selected rect.card-bg { stroke: #0284C7 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 0 3px rgba(2,132,199,0.28)); }
+.svg-node:hover rect.card-bg { filter: drop-shadow(0 4px 10px rgba(120, 90, 10, 0.22)); }
+.svg-node.selected rect.card-bg { stroke: #0284C7 !important; stroke-width: 3.2 !important; }
 
 .inspector {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 15px; max-height: 730px; overflow-y: auto;
+  background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 15px; height: calc(100vh - 140px); min-height: 620px; overflow-y: auto;
+  box-shadow: 0 3px 12px rgba(180, 140, 20, 0.07);
 }
-.inspector h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
-.ins-title { font-size: 16px; font-weight: 800; color: #67e8f9; word-break: break-all; margin-bottom: 6px; }
-.kv { display: grid; grid-template-columns: 102px 1fr; gap: 5px 8px; font-size: 12.5px; margin: 10px 0; }
-.kv .k { color: var(--muted); font-size: 11.5px; }
-.kv .v { font-weight: 500; word-break: break-word; }
+.inspector h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: #1E293B; }
+.ins-title { font-size: 17.5px; font-weight: 800; color: #0369A1; word-break: break-all; margin-bottom: 6px; }
+.kv { display: grid; grid-template-columns: 112px 1fr; gap: 6px 8px; font-size: 13.5px; margin: 10px 0; }
+.kv .k { color: #64748B; font-size: 12.5px; font-weight: 600; }
+.kv .v { font-weight: 600; color: #1E293B; word-break: break-word; }
 
-table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; }
-table.mini-tbl th, table.mini-tbl td { padding: 5px 6px; border: 1px solid var(--border); text-align: left; }
-table.mini-tbl th { background: var(--surface2); color: var(--muted); font-size: 10.5px; }
+table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; table-layout: fixed; }
+table.mini-tbl th, table.mini-tbl td { padding: 5px 6px; border: 1px solid #EFE7CE; text-align: left; word-break: break-word; }
+table.mini-tbl th { background: #FEF9C3; color: #713F12; font-size: 11.5px; font-weight: 700; }
 table.mini-tbl tr.click-row { cursor: pointer; }
-table.mini-tbl tr.click-row:hover { background: rgba(6, 182, 212, 0.12); }
+table.mini-tbl tr.click-row:hover { background: #FFFBEB; }
 
 .rings-drawer {
-  margin-top: 14px; background: var(--surface); border: 1px solid var(--border);
+  margin-top: 14px; background: #FFFFFF; border: 1.5px solid var(--border);
   border-radius: 12px; padding: 14px;
 }
 .rings-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
   gap: 10px; margin-top: 10px;
 }
 .ring-box {
-  background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 10px;
+  background: #FFFDF5; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
 }
 .ring-box .rh {
   display: flex; justify-content: space-between; align-items: center; gap: 6px;
-  font-size: 12.5px; font-weight: 700; margin-bottom: 6px;
+  font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: #1E293B;
 }
 .cpe-row {
   display: flex; justify-content: space-between; align-items: center; gap: 6px;
-  padding: 4px 5px; border-top: 1px dashed var(--border); font-size: 11.5px;
+  padding: 5px 6px; border-top: 1px dashed #E5DCC0; font-size: 12.5px;
   cursor: pointer; border-radius: 4px;
 }
-.cpe-row:hover { background: rgba(6, 182, 212, 0.14); }
+.cpe-row:hover { background: #FEF9C3; }
 
 .legend-bar {
-  padding: 9px 14px; border-top: 1px solid var(--border);
-  display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--muted);
-  background: rgba(15, 23, 42, 0.65);
+  padding: 9px 14px; border-top: 1.5px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; font-weight: 600; color: #334155;
+  background: #FFFBEB;
 }
 .legend-bar span { display: inline-flex; align-items: center; gap: 6px; }
-.ldot { width: 11px; height: 11px; border-radius: 3px; }
+.ldot { width: 12px; height: 12px; border-radius: 3px; }
 .loading-overlay {
-  position: absolute; inset: 0; background: rgba(11, 17, 32, 0.78);
-  display: none; place-items: center; font-size: 14px; font-weight: 600; color: #67e8f9; z-index: 20;
+  position: absolute; inset: 0; background: rgba(254, 252, 232, 0.85);
+  display: none; place-items: center; font-size: 15px; font-weight: 700; color: #B45309; z-index: 20;
 }
 .loading-overlay.show { display: grid; }
 </style>
@@ -468,7 +474,7 @@ table.mini-tbl tr.click-row:hover { background: rgba(6, 182, 212, 0.12); }
         </div>
 
         <div class="legend-bar">
-          <span><i class="ldot" style="background:#0F172A"></i>CORE / AGN / RN</span>
+          <span><i class="ldot" style="background:#4338CA"></i>CORE / AGN / RN</span>
           <span><i class="ldot" style="background:#1D4ED8"></i>AN / PN</span>
           <span><i class="ldot" style="background:#0F766E"></i>DN / Sub-AN</span>
           <span><i class="ldot" style="background:#475569"></i>CPE</span>
@@ -479,7 +485,7 @@ table.mini-tbl tr.click-row:hover { background: rgba(6, 182, 212, 0.12); }
           <span><i class="ldot" style="background:#C49A28"></i>DASAN</span>
           <span><i class="ldot" style="background:#882255"></i>Nokia</span>
           <span><i class="ldot" style="background:#33BBEE"></i>GCOM</span>
-          <span style="margin-left:auto;color:#67e8f9;">💡 คลิก 1 ครั้ง = ดูพอร์ต • ดับเบิลคลิก = เด้งไป Site นั้น</span>
+          <span style="margin-left:auto;color:#0369A1;">💡 คลิก 1 ครั้ง = ดูพอร์ต • ดับเบิลคลิก = เด้งไป Site นั้น</span>
         </div>
       </div>
 
@@ -712,14 +718,14 @@ function renderExplorerAll() {
 function renderKPIs() {
   const k = CATALOG.kpis[STATE.area][STATE.plane];
   const cards = [];
-  if (STATE.area !== 'UPC') cards.push({ tier: 'AGN', lbl: 'AGN (BMA)', val: k.AGN, color: '#c084fc' });
-  if (STATE.area !== 'BMA') cards.push({ tier: 'RN',  lbl: 'RN (UPC)',  val: k.RN,  color: '#c084fc' });
-  if (STATE.area !== 'UPC') cards.push({ tier: 'AN',  lbl: 'AN (BMA)',  val: k.AN,  color: '#60a5fa' });
-  if (STATE.area !== 'BMA') cards.push({ tier: 'PN',  lbl: 'PN (UPC)',  val: k.PN,  color: '#60a5fa' });
-  if (STATE.area !== 'BMA') cards.push({ tier: 'DN',  lbl: 'DN (UPC)',  val: k.DN,  color: '#2dd4bf' });
-  if (STATE.area !== 'UPC') cards.push({ tier: 'Sub-AN', lbl: 'Sub-AN', val: k.SubAN, color: '#2dd4bf' });
-  cards.push({ tier: 'CPE', lbl: STATE.plane === 'olt' ? 'CPE (มี OLT)' : 'CPE ทั้งหมด', val: k.CPE, color: '#cbd5e1' });
-  cards.push({ tier: 'OLT', lbl: STATE.plane === 'olt' ? 'FTTH OLT' : 'OLT / Access', val: k.OLT, color: '#34d399', sub: `${k.ONU.toLocaleString()} ONUs` });
+  if (STATE.area !== 'UPC') cards.push({ tier: 'AGN', lbl: 'AGN (BMA)', val: k.AGN, color: '#6D28D9' });
+  if (STATE.area !== 'BMA') cards.push({ tier: 'RN',  lbl: 'RN (UPC)',  val: k.RN,  color: '#6D28D9' });
+  if (STATE.area !== 'UPC') cards.push({ tier: 'AN',  lbl: 'AN (BMA)',  val: k.AN,  color: '#1D4ED8' });
+  if (STATE.area !== 'BMA') cards.push({ tier: 'PN',  lbl: 'PN (UPC)',  val: k.PN,  color: '#1D4ED8' });
+  if (STATE.area !== 'BMA') cards.push({ tier: 'DN',  lbl: 'DN (UPC)',  val: k.DN,  color: '#0F766E' });
+  if (STATE.area !== 'UPC') cards.push({ tier: 'Sub-AN', lbl: 'Sub-AN', val: k.SubAN, color: '#0F766E' });
+  cards.push({ tier: 'CPE', lbl: STATE.plane === 'olt' ? 'CPE (มี OLT)' : 'CPE ทั้งหมด', val: k.CPE, color: '#475569' });
+  cards.push({ tier: 'OLT', lbl: STATE.plane === 'olt' ? 'FTTH OLT' : 'OLT / Access', val: k.OLT, color: '#047857', sub: `${k.ONU.toLocaleString()} ONUs` });
 
   document.getElementById('kpi-grid').innerHTML = cards.map(c => `
     <div class="kpi-card ${STATE.tier === c.tier ? 'active-tier' : ''}" onclick="setTierFilter('${c.tier}')">
@@ -922,7 +928,7 @@ function renderDirectoryTable(page) {
           <td style="font-family:monospace;font-size:11.5px;">${escHtml(r.ip || '-')}</td>
           <td style="color:var(--muted);font-size:11.5px;">${escHtml(r.m || '-')}</td>
           <td>${cpeDisp}</td>
-          <td style="font-weight:700;color:${r.olt > 0 ? '#34d399' : 'var(--muted)'}">${r.olt.toLocaleString()}</td>
+          <td style="font-weight:700;color:${r.olt > 0 ? '#047857' : 'var(--muted)'}">${r.olt.toLocaleString()}</td>
           <td>${r.onu.toLocaleString()}</td>
           <td><span class="btn" style="padding:3px 9px;font-size:11px;">ดูผัง →</span></td>
         </tr>
@@ -1115,36 +1121,37 @@ function renderFullBleedPrintPage() {
       display: flex; flex-direction: column;
     }
     .hdr {
-      height: 58px; background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
-      color: #FFFFFF; padding: 0 28px;
+      height: 62px; background: linear-gradient(90deg, #FEF9C3 0%, #FEF3C7 100%);
+      border-bottom: 2px solid #D97706;
+      color: #1E293B; padding: 0 28px;
       display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
     }
-    .hdr-title { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
-    .hdr-sub { font-size: 11px; color: #CBD5E1; margin-top: 2px; }
+    .hdr-title { font-size: 22px; font-weight: 800; letter-spacing: 0.2px; color: #1E293B; }
+    .hdr-sub { font-size: 12px; color: #713F12; margin-top: 2px; font-weight: 600; }
     .asof {
-      background: rgba(14,165,233,0.16); border: 1px solid #38BDF8;
+      background: #FFFFFF; border: 1.5px solid #D97706;
       border-radius: 8px; padding: 5px 16px; text-align: center;
     }
-    .asof-l { font-size: 8.5px; color: #94A3B8; letter-spacing: 0.6px; }
-    .asof-v { font-size: 12.5px; font-weight: 700; color: #38BDF8; }
+    .asof-l { font-size: 9px; color: #92400E; letter-spacing: 0.6px; font-weight: 700; }
+    .asof-v { font-size: 13.5px; font-weight: 800; color: #B45309; }
     .stage {
       flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px 20px;
-      background-color: #F8FAFC;
-      background-image: radial-gradient(#CBD5E1 0.9px, transparent 0.9px);
+      background-color: #FFFDF2;
+      background-image: radial-gradient(#DFD5B0 1px, transparent 1px);
       background-size: 20px 20px; overflow: hidden;
     }
     .stage svg { width: 100%; height: 100%; }
     .ftr {
-      height: 44px; background: #FFFFFF; border-top: 1px solid #CBD5E1;
+      height: 46px; background: #FFFBEB; border-top: 1.5px solid #E5D49B;
       padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 10.5px; color: #334155; flex-shrink: 0;
+      font-size: 11.5px; color: #334155; flex-shrink: 0;
     }
     .leg { display: flex; align-items: center; gap: 14px; }
-    .leg span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .leg span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
     .ln10 { width: 34px; border-top: 2.2px solid #334155; }
     .ln20 { width: 34px; border-top: 2.8px solid #1D4ED8; }
     .ln1  { width: 34px; border-top: 2.2px dashed #EA580C; }
-    .vp { padding: 3px 9px; border-radius: 5px; color: #fff; font-size: 9.5px; font-weight: 700; }
+    .vp { padding: 3px 10px; border-radius: 5px; color: #fff; font-size: 10px; font-weight: 700; }
   </style>`;
   document.body.innerHTML = `
     <div class="hdr">
@@ -1169,7 +1176,7 @@ function renderFullBleedPrintPage() {
         <span><i class="ln1"></i> 1G Link</span>
       </div>
       <div class="leg">
-        <span class="vp" style="background:#0F172A">CORE / AGN / RN</span>
+        <span class="vp" style="background:#4338CA">CORE / AGN / RN</span>
         <span class="vp" style="background:#1D4ED8">AN / PN</span>
         <span class="vp" style="background:#0F766E">DN / SUB-AN</span>
         <span class="vp" style="background:#CC3311">HUAWEI</span>
@@ -1281,11 +1288,11 @@ function getVisioStyle(n) {
     }
     return { label: 'OLT', color: '#059669', bg: '#ECFDF5' };
   }
-  if (n.t === 'AGN' || n.t === 'RN') return { label: `CORE / ${n.rt || n.t}`, color: '#0F172A', bg: '#F8FAFC' };
+  if (n.t === 'AGN' || n.t === 'RN') return { label: `CORE / ${n.rt || n.t}`, color: '#4338CA', bg: '#EEF2FF' };
   if (n.t === 'AN'  || n.t === 'PN') return { label: `${n.t} ROUTER`, color: '#1D4ED8', bg: '#EFF6FF' };
   if (n.t === 'DN'  || n.t === 'Sub-AN') return { label: n.t === 'Sub-AN' ? 'SUB-AN / GROOMING' : 'DN ROUTER', color: '#0F766E', bg: '#F0FDFA' };
-  if (n.t === 'CPE') return { label: (n.oltc > 0 ? 'CPE (OLT UPLINK)' : 'CPE ACCESS'), color: (n.oltc > 0 ? '#0369A1' : '#475569'), bg: (n.oltc > 0 ? '#F0F9FF' : '#F8FAFC') };
-  return { label: n.t || 'NODE', color: '#334155', bg: '#F8FAFC' };
+  if (n.t === 'CPE') return { label: (n.oltc > 0 ? 'CPE (OLT UPLINK)' : 'CPE ACCESS'), color: (n.oltc > 0 ? '#0369A1' : '#475569'), bg: (n.oltc > 0 ? '#F0F9FF' : '#FFFDF7') };
+  return { label: n.t || 'NODE', color: '#334155', bg: '#FFFDF7' };
 }
 
 const SVG_SHADOW_DEFS = `
@@ -1340,19 +1347,19 @@ function renderHubTopology(site, grp) {
   document.getElementById('rings-drawer').classList.add('hidden');
 
   // Horizontal Visio layout: Left column = Hub Routers, Right side = Multi-column grid of AN/PN cards
-  const hubW = 205, hubH = 74, hubGapY = 18;
-  const cardW = 190, cardH = 74, cardGapX = 24, cardGapY = 16;
+  const hubW = 242, hubH = 88, hubGapY = 20;
+  const cardW = 228, cardH = 88, cardGapX = 24, cardGapY = 18;
   const childCols = children.length <= 8 ? 1 : (children.length <= 18 ? 2 : (children.length <= 30 ? 3 : 4));
   const childRows = Math.max(1, Math.ceil(children.length / childCols));
 
   const leftX = 48;
   const rightStartX = leftX + hubW + 150;
-  const rightBoxW = childCols * cardW + (childCols - 1) * cardGapX + 44;
-  const totalW = Math.max(1150, rightStartX + rightBoxW + 40);
+  const rightBoxW = childCols * cardW + (childCols - 1) * cardGapX + 48;
+  const totalW = Math.max(1220, rightStartX + rightBoxW + 40);
 
   const hubStackH = hubs.length * hubH + Math.max(0, hubs.length - 1) * hubGapY;
   const rightStackH = childRows * cardH + Math.max(0, childRows - 1) * cardGapY;
-  const innerH = Math.max(460, hubStackH + 80, rightStackH + 80);
+  const innerH = Math.max(500, hubStackH + 86, rightStackH + 86);
   const totalH = innerH + 60;
   STATE.contentBounds = { w: totalW, h: totalH };
 
@@ -1360,17 +1367,17 @@ function renderHubTopology(site, grp) {
   const fontFam = "font-family=\"Tahoma, 'Noto Sans Thai', sans-serif\"";
 
   // Left dashed group box (Hub)
-  svg += `<rect x="${leftX-18}" y="22" width="${hubW+36}" height="${innerH}" rx="12" fill="#FFFFFF" fill-opacity="0.72" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-  svg += `<text x="${leftX}" y="42" ${fontFam} font-size="10.5" font-weight="700" fill="#0F172A">${site.tier} HUB | ${escHtml(site.code)}</text>`;
+  svg += `<rect x="${leftX-18}" y="22" width="${hubW+36}" height="${innerH}" rx="12" fill="#FFFFFF" fill-opacity="0.82" stroke="#A5B4FC" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  svg += `<text x="${leftX}" y="44" ${fontFam} font-size="12.5" font-weight="700" fill="#3730A3">${site.tier} HUB | ${escHtml(site.code)}</text>`;
 
   // Right dashed group box (Child ANs/PNs)
-  svg += `<rect x="${rightStartX-22}" y="22" width="${rightBoxW}" height="${innerH}" rx="12" fill="#F8FAFF" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-  svg += `<text x="${rightStartX + rightBoxW - 36}" y="42" ${fontFam} text-anchor="end" font-size="10.5" font-weight="700" fill="#1E3A8A">DOWNSTREAM ${childTier} SITES (${children.length}) — ดับเบิลคลิกเพื่อเจาะลึก</text>`;
+  svg += `<rect x="${rightStartX-22}" y="22" width="${rightBoxW}" height="${innerH}" rx="12" fill="#FFFFFF" fill-opacity="0.82" stroke="#93C5FD" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  svg += `<text x="${rightStartX + rightBoxW - 36}" y="44" ${fontFam} text-anchor="end" font-size="12.5" font-weight="700" fill="#1E3A8A">DOWNSTREAM ${childTier} SITES (${children.length}) — ดับเบิลคลิกเพื่อเจาะลึก</text>`;
 
-  const hubStartY = 58 + (innerH - 58 - hubStackH) / 2;
+  const hubStartY = 62 + (innerH - 62 - hubStackH) / 2;
   const hubPos = hubs.map((h, i) => ({ h, x: leftX, y: hubStartY + i * (hubH + hubGapY), w: hubW, hgt: hubH }));
 
-  const childStartY = 58 + (innerH - 58 - rightStackH) / 2;
+  const childStartY = 62 + (innerH - 62 - rightStackH) / 2;
   const childPos = children.map((c, idx) => {
     const col = Math.floor(idx / childRows);
     const row = idx % childRows;
@@ -1383,54 +1390,54 @@ function renderHubTopology(site, grp) {
     const firstCol = childPos.filter(p => p.col === 0);
     const minY = Math.min(hubPos[0].y + hubH/2, firstCol[0].y + cardH/2);
     const maxY = Math.max(hubPos[hubPos.length-1].y + hubH/2, firstCol[firstCol.length-1].y + cardH/2);
-    svg += `<line x1="${busX}" y1="${minY}" x2="${busX}" y2="${maxY}" stroke="#334155" stroke-width="2.2" stroke-opacity="0.5"/>`;
+    svg += `<line x1="${busX}" y1="${minY}" x2="${busX}" y2="${maxY}" stroke="#4338CA" stroke-width="2.4" stroke-opacity="0.45"/>`;
     hubPos.forEach(hp => {
       const y = hp.y + hubH/2;
-      svg += `<line x1="${hp.x+hubW}" y1="${y}" x2="${busX}" y2="${y}" stroke="#0F172A" stroke-width="2.2"/>`;
+      svg += `<line x1="${hp.x+hubW}" y1="${y}" x2="${busX}" y2="${y}" stroke="#4338CA" stroke-width="2.4"/>`;
     });
     firstCol.forEach(cp => {
       const x1 = busX, y1 = cp.y + cardH/2, x2 = cp.x, y2 = cp.y + cardH/2;
       const isLag = (cp.c.links || 0) >= 2;
       const col = isLag ? '#1D4ED8' : '#334155';
-      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${isLag?2.4:1.8}"/>`;
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${isLag?2.6:2.0}"/>`;
       if (cp.c.links) {
         const lbl = cp.c.links > 1 ? `${cp.c.links}x${cp.c.speed||'10G'}` : (cp.c.speed || '10G');
         const mx = (x1 + x2) / 2;
-        svg += `<rect x="${mx-22}" y="${y1-9}" width="44" height="17" rx="8.5" fill="${isLag?'#DBEAFE':'#FFFFFF'}" stroke="${isLag?'#2563EB':'#475569'}" stroke-width="1.2"/>`;
-        svg += `<text x="${mx}" y="${y1+3}" ${fontFam} text-anchor="middle" font-size="9" font-weight="700" fill="${isLag?'#1E40AF':'#0F172A'}">${escHtml(lbl)}</text>`;
+        svg += `<rect x="${mx-26}" y="${y1-10.5}" width="52" height="21" rx="10.5" fill="${isLag?'#DBEAFE':'#FFFFFF'}" stroke="${isLag?'#2563EB':'#475569'}" stroke-width="1.4"/>`;
+        svg += `<text x="${mx}" y="${y1+4}" ${fontFam} text-anchor="middle" font-size="11" font-weight="700" fill="${isLag?'#1E40AF':'#1E293B'}">${escHtml(lbl)}</text>`;
       }
     });
   }
 
-  // Draw Hub Cards (QCLAB Core Style)
+  // Draw Hub Cards (Bright Indigo Core Style)
   hubPos.forEach(({ h, x, y, w, hgt }) => {
     svg += `
       <g class="svg-node" data-nid="${esc(h.id)}" onclick="inspectHubNode('${esc(h.id)}')" filter="url(#cardShadow)">
-        <rect class="card-bg" x="${x}" y="${y}" width="${w}" height="${hgt}" rx="9" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.8"/>
-        <path d="M ${x+9} ${y} H ${x+w-9} Q ${x+w} ${y} ${x+w} ${y+9} V ${y+19} H ${x} V ${y+9} Q ${x} ${y} ${x+9} ${y} Z" fill="#0F172A"/>
-        <text x="${x+9}" y="${y+13}" ${fontFam} fill="#FFFFFF" font-size="8.8" font-weight="700">${escHtml(h.rt || site.tier)}</text>
-        <text x="${x+w/2}" y="${y+36}" ${fontFam} fill="#0F172A" font-size="11" font-weight="700" text-anchor="middle">${escHtml(trunc(h.id, 25))}</text>
-        <text x="${x+w/2}" y="${y+50}" ${fontFam} fill="#475569" font-size="9" text-anchor="middle">${escHtml(h.v || '')} ${escHtml(h.m || '-')}</text>
-        <text x="${x+w/2}" y="${y+64}" ${fontFam} fill="#0F172A" font-size="9.5" font-weight="700" text-anchor="middle">${escHtml(h.ip || '-')}</text>
+        <rect class="card-bg" x="${x}" y="${y}" width="${w}" height="${hgt}" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+        <path d="M ${x+10} ${y} H ${x+w-10} Q ${x+w} ${y} ${x+w} ${y+10} V ${y+23} H ${x} V ${y+10} Q ${x} ${y} ${x+10} ${y} Z" fill="#4338CA"/>
+        <text x="${x+10}" y="${y+16}" ${fontFam} fill="#FFFFFF" font-size="10.5" font-weight="700">${escHtml(h.rt || site.tier)}</text>
+        <text x="${x+w/2}" y="${y+43}" ${fontFam} fill="#1E293B" font-size="13" font-weight="700" text-anchor="middle">${escHtml(trunc(h.id, 24))}</text>
+        <text x="${x+w/2}" y="${y+60}" ${fontFam} fill="#475569" font-size="10.8" text-anchor="middle">${escHtml(h.v || '')} ${escHtml(h.m || '-')}</text>
+        <text x="${x+w/2}" y="${y+77}" ${fontFam} fill="#3730A3" font-size="11.5" font-weight="700" text-anchor="middle">${escHtml(h.ip || '-')}</text>
       </g>
     `;
   });
 
-  // Draw Child AN / PN Cards (QCLAB Style)
+  // Draw Child AN / PN Cards
   childPos.forEach(({ c, x, y, w, hgt }) => {
-    const hdrCol = c.olt > 0 ? '#1D4ED8' : '#475569';
-    const bgCol  = c.olt > 0 ? '#EFF6FF' : '#F8FAFC';
+    const hdrCol = c.olt > 0 ? '#1D4ED8' : '#64748B';
+    const bgCol  = c.olt > 0 ? '#EFF6FF' : '#FFFDF7';
     svg += `
       <g class="svg-node" data-nid="${esc(c.code)}" filter="url(#cardShadow)"
          onclick="inspectHubChild('${esc(c.code)}')"
          ondblclick="openSite('${esc(site.area)}','${esc(childTier)}','${esc(c.code)}','${esc(c.gk)}')">
-        <rect class="card-bg" x="${x}" y="${y}" width="${w}" height="${hgt}" rx="9" fill="${bgCol}" stroke="${hdrCol}" stroke-width="1.8"/>
-        <path d="M ${x+9} ${y} H ${x+w-9} Q ${x+w} ${y} ${x+w} ${y+9} V ${y+19} H ${x} V ${y+9} Q ${x} ${y} ${x+9} ${y} Z" fill="${hdrCol}"/>
-        <text x="${x+9}" y="${y+13}" ${fontFam} fill="#FFFFFF" font-size="8.8" font-weight="700">${childTier} • ${c.devs.length} NODE${c.devs.length>1?'S':''}</text>
-        <text x="${x+w-9}" y="${y+13}" ${fontFam} fill="#DBEAFE" font-size="8.5" font-weight="700" text-anchor="end">${c.olt} OLT</text>
-        <text x="${x+w/2}" y="${y+36}" ${fontFam} fill="#0F172A" font-size="11.5" font-weight="700" text-anchor="middle">${escHtml(c.code)}</text>
-        <text x="${x+w/2}" y="${y+50}" ${fontFam} fill="#475569" font-size="8.8" text-anchor="middle">${escHtml(trunc(c.model || childTier, 24))} • ${c.onu.toLocaleString()} ONU</text>
-        <text x="${x+w/2}" y="${y+64}" ${fontFam} fill="${hdrCol}" font-size="9" font-weight="700" text-anchor="middle">${isOltOnly ? `${c.cpe_olt} CPE(OLT)` : `${c.cpe_all} CPE • ${c.dn_all} DN/Sub`}${c.ip ? ` • ${c.ip}` : ''}</text>
+        <rect class="card-bg" x="${x}" y="${y}" width="${w}" height="${hgt}" rx="10" fill="${bgCol}" stroke="${hdrCol}" stroke-width="2"/>
+        <path d="M ${x+10} ${y} H ${x+w-10} Q ${x+w} ${y} ${x+w} ${y+10} V ${y+23} H ${x} V ${y+10} Q ${x} ${y} ${x+10} ${y} Z" fill="${hdrCol}"/>
+        <text x="${x+10}" y="${y+16}" ${fontFam} fill="#FFFFFF" font-size="10.5" font-weight="700">${childTier} • ${c.devs.length} NODE${c.devs.length>1?'S':''}</text>
+        <text x="${x+w-10}" y="${y+16}" ${fontFam} fill="#DBEAFE" font-size="10.5" font-weight="700" text-anchor="end">${c.olt} OLT</text>
+        <text x="${x+w/2}" y="${y+43}" ${fontFam} fill="#1E293B" font-size="13.5" font-weight="700" text-anchor="middle">${escHtml(c.code)}</text>
+        <text x="${x+w/2}" y="${y+60}" ${fontFam} fill="#475569" font-size="10.8" text-anchor="middle">${escHtml(trunc(c.model || childTier, 22))} • ${c.onu.toLocaleString()} ONU</text>
+        <text x="${x+w/2}" y="${y+77}" ${fontFam} fill="${hdrCol}" font-size="11" font-weight="700" text-anchor="middle">${isOltOnly ? `${c.cpe_olt} CPE(OLT)` : `${c.cpe_all} CPE • ${c.dn_all} DN/Sub`}${c.ip ? ` • ${c.ip}` : ''}</text>
       </g>
     `;
   });
@@ -1459,7 +1466,7 @@ function inspectHubNode(devId) {
     <table class="mini-tbl"><thead><tr><th>Site</th><th>OLT</th><th>ONU</th><th>CPE</th></tr></thead><tbody>
       ${children.slice(0, 40).map(c => `
         <tr class="click-row" onclick="openSite('${esc(h.a)}','${esc(c.tier)}','${esc(c.code)}','${esc(c.gk)}')">
-          <td style="color:#67e8f9;font-weight:700;">${escHtml(c.code)}</td>
+          <td style="color:#0369A1;font-weight:700;">${escHtml(c.code)}</td>
           <td>${c.olt}</td><td>${c.onu.toLocaleString()}</td><td>${STATE.plane==='olt'?c.cpe_olt:c.cpe_all}</td>
         </tr>`).join('')}
     </tbody></table>
@@ -1483,7 +1490,7 @@ function inspectHubChild(code) {
     <div class="kv">
       <div class="k">Routers</div><div class="v">${c.devs.map(d => `<div>${escHtml(d)}</div>`).join('')}</div>
       <div class="k">Model</div><div class="v">${escHtml(c.model || '-')}</div>
-      <div class="k">FTTH OLTs</div><div class="v" style="color:#34d399;font-weight:700;">${c.olt.toLocaleString()}</div>
+      <div class="k">FTTH OLTs</div><div class="v" style="color:#047857;font-weight:700;">${c.olt.toLocaleString()}</div>
       <div class="k">Total ONUs</div><div class="v">${c.onu.toLocaleString()}</div>
       <div class="k">CPE (All/OLT)</div><div class="v">${c.cpe_all.toLocaleString()} / ${c.cpe_olt.toLocaleString()}</div>
       <div class="k">DN / Sub-AN</div><div class="v">${c.dn_all} (${c.dn_olt} มี OLT)</div>
@@ -1652,8 +1659,8 @@ function renderClusterTopology(site, grp) {
     ${cpeListForDrawer.length ? `<span class="badge b-CPE">${cpeListForDrawer.length} CPEs</span>` : ''}
   `;
 
-  // ── QCLAB VISIO/CANVA HORIZONTAL LEFT-TO-RIGHT TREE LAYOUT ────────────────
-  const cardW = 212, baseCardH = 74, subColGapX = 24, tierGapX = 215;
+  // ── QCLAB VISIO/CANVA HORIZONTAL LEFT-TO-RIGHT TREE LAYOUT (LARGE FONT) ───
+  const cardW = 248, baseCardH = 88, subColGapX = 28, tierGapX = 235;
   const maxPerSubCol = 10;
 
   // Pre-count inter-tier edges per node so high fan-out routers get taller cards (zero port-label overlap!)
@@ -1667,7 +1674,7 @@ function renderClusterTopology(site, grp) {
   const getCardH = (n) => {
     if (['AN','PN','DN','Sub-AN','AGN','RN'].includes(n.t)) {
       const deg = Math.min(10, Math.ceil((nodeDegree[n.id] || 0) / 1.8));
-      return Math.max(baseCardH, Math.min(126, 46 + deg * 13));
+      return Math.max(baseCardH, Math.min(156, 54 + deg * 16));
     }
     return baseCardH;
   };
@@ -1676,9 +1683,8 @@ function renderClusterTopology(site, grp) {
   const tierCols = activeTiers.map(tr => {
     const subCols = Math.ceil(tr.items.length / maxPerSubCol);
     const rows = Math.ceil(tr.items.length / subCols);
-    const colGapY = tr.items.length <= 3 ? 42 : (tr.items.length <= 6 ? 22 : 16);
-    const boxW = subCols * cardW + (subCols - 1) * subColGapX + 38;
-    // Compute max sub-column stack height
+    const colGapY = tr.items.length <= 3 ? 48 : (tr.items.length <= 6 ? 24 : 18);
+    const boxW = subCols * cardW + (subCols - 1) * subColGapX + 42;
     let stackH = 0;
     for (let sc = 0; sc < subCols; sc++) {
       const slice = tr.items.slice(sc * rows, (sc + 1) * rows);
@@ -1688,8 +1694,8 @@ function renderClusterTopology(site, grp) {
     return { ...tr, subCols, rows, colGapY, boxW, stackH };
   });
 
-  const maxStackH = Math.max(460, ...tierCols.map(c => c.stackH));
-  const innerH = maxStackH + 92;
+  const maxStackH = Math.max(520, ...tierCols.map(c => c.stackH));
+  const innerH = maxStackH + 98;
   const totalH = innerH + 44;
 
   const pos = {}; // nodeId -> { x, y, w, h, cx, cy, colIdx }
@@ -1700,15 +1706,14 @@ function renderClusterTopology(site, grp) {
     const boxX = curX;
     groupBoxes.push({ key: tc.key, label: `${tc.label} (${tc.items.length})`, x: boxX, y: 20, w: tc.boxW, h: innerH });
 
-    // If single Sub-AN/Grooming sits between AN and OLT, place near bottom so OLT cables don't pass behind it
     const pushBottom = (tc.key === 'DIST' && tc.items.length === 1 && tc.items[0].t === 'Sub-AN' && activeTiers.some(t => t.key === 'OLT'));
     for (let sc = 0; sc < tc.subCols; sc++) {
       const slice = tc.items.slice(sc * tc.rows, (sc + 1) * tc.rows);
       const colH = slice.reduce((acc, n) => acc + getCardH(n), 0) + Math.max(0, slice.length - 1) * tc.colGapY;
-      let curY = pushBottom ? (20 + innerH - colH - 28) : (58 + (innerH - 58 - colH) / 2);
+      let curY = pushBottom ? (20 + innerH - colH - 28) : (62 + (innerH - 62 - colH) / 2);
       slice.forEach(n => {
         const ch = getCardH(n);
-        const x = boxX + 19 + sc * (cardW + subColGapX);
+        const x = boxX + 21 + sc * (cardW + subColGapX);
         pos[n.id] = { x, y: curY, w: cardW, h: ch, cx: x + cardW/2, cy: curY + ch/2, colIdx };
         curY += ch + tc.colGapY;
       });
@@ -1717,26 +1722,26 @@ function renderClusterTopology(site, grp) {
     curX += tc.boxW + tierGapX;
   });
 
-  const totalW = Math.max(1150, curX - tierGapX + 34);
+  const totalW = Math.max(1220, curX - tierGapX + 34);
   STATE.contentBounds = { w: totalW, h: totalH };
 
   // Build Visio/Canva SVG
   const fontFam = "font-family=\"Tahoma, 'Noto Sans Thai', sans-serif\"";
   let svg = SVG_SHADOW_DEFS;
 
-  // Dashed pastel group containers (exact QCLAB aesthetic)
+  // Dashed pastel group containers on warm light-yellow canvas
   const groupPalette = {
-    TOP:  { bg: '#F8FAFC', border: '#94A3B8', text: '#0F172A' },
-    MID:  { bg: '#F8FAFF', border: '#93C5FD', text: '#1E3A8A' },
-    DIST: { bg: '#F0FDFA', border: '#5EEAD4', text: '#115E59' },
-    CPE:  { bg: '#F8FAFC', border: '#CBD5E1', text: '#334155' },
-    OLT:  { bg: '#FFFBFB', border: '#FCA5A5', text: '#991B1B' },
-    CAS:  { bg: '#FAF7FF', border: '#D8B4FE', text: '#581C87' },
+    TOP:  { bg: '#FFFFFF', border: '#A5B4FC', text: '#3730A3' },
+    MID:  { bg: '#FFFFFF', border: '#93C5FD', text: '#1E3A8A' },
+    DIST: { bg: '#FFFFFF', border: '#5EEAD4', text: '#115E59' },
+    CPE:  { bg: '#FFFFFF', border: '#CBD5E1', text: '#334155' },
+    OLT:  { bg: '#FFFFFF', border: '#FCA5A5', text: '#991B1B' },
+    CAS:  { bg: '#FFFFFF', border: '#D8B4FE', text: '#581C87' },
   };
   groupBoxes.forEach(gb => {
     const gp = groupPalette[gb.key] || groupPalette.CPE;
-    svg += `<rect x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="12" fill="${gp.bg}" stroke="${gp.border}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-    svg += `<text x="${gb.x + gb.w - 12}" y="${gb.y + 19}" ${fontFam} text-anchor="end" font-size="10" font-weight="700" fill="${gp.text}" opacity="0.85">${escHtml(gb.label)}</text>`;
+    svg += `<rect x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="12" fill="${gp.bg}" fill-opacity="0.78" stroke="${gp.border}" stroke-width="1.7" stroke-dasharray="6 4"/>`;
+    svg += `<text x="${gb.x + gb.w - 14}" y="${gb.y + 23}" ${fontFam} text-anchor="end" font-size="12.5" font-weight="700" fill="${gp.text}">${escHtml(gb.label)}</text>`;
   });
 
   // Aggregate parallel edges between same node pairs
@@ -1780,10 +1785,10 @@ function renderClusterTopology(site, grp) {
       const x = top.cx, y1 = top.y + top.h, y2 = bot.y;
       svg += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash}/>`;
       const my = (y1 + y2) / 2;
-      const pw = Math.max(38, st.label.length * 7 + 12);
+      const pw = Math.max(46, st.label.length * 8 + 16);
       pillsSvg.push(
-        `<rect x="${x-pw/2}" y="${my-8.5}" width="${pw}" height="17" rx="8.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.3"/>` +
-        `<text x="${x}" y="${my+3.2}" ${fontFam} text-anchor="middle" font-size="9" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
+        `<rect x="${x-pw/2}" y="${my-10.5}" width="${pw}" height="21" rx="10.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.4"/>` +
+        `<text x="${x}" y="${my+4}" ${fontFam} text-anchor="middle" font-size="11" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
       );
       return;
     }
@@ -1798,18 +1803,18 @@ function renderClusterTopology(site, grp) {
 
     const x1 = ps.x + ps.w, y1 = ps.y + ps.h * dyS;
     const x2 = pd.x,        y2 = pd.y + pd.h * dyD;
-    const dx = Math.max(55, (x2 - x1) * 0.46);
+    const dx = Math.max(60, (x2 - x1) * 0.46);
 
     svg += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1+dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2-dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash}/>`;
 
-    // Endpoint port labels (only when diagram isn't ultra-dense)
+    // Endpoint port labels (crisp 10.5px!)
     const showPortLabels = Object.keys(pairEdges).length <= 36;
     if (showPortLabels) {
       if (srcPorts) {
-        svg += `<text x="${(x1+6).toFixed(1)}" y="${(y1-3).toFixed(1)}" ${fontFam} font-size="8.2" font-weight="600" fill="#334155">${escHtml(srcPorts)}</text>`;
+        svg += `<text x="${(x1+7).toFixed(1)}" y="${(y1-3.5).toFixed(1)}" ${fontFam} font-size="10.2" font-weight="700" fill="#1E293B">${escHtml(srcPorts)}</text>`;
       }
       if (dstPorts) {
-        svg += `<text x="${(x2-6).toFixed(1)}" y="${(y2-3).toFixed(1)}" ${fontFam} text-anchor="end" font-size="8.2" font-weight="600" fill="#334155">${escHtml(dstPorts)}</text>`;
+        svg += `<text x="${(x2-7).toFixed(1)}" y="${(y2-3.5).toFixed(1)}" ${fontFam} text-anchor="end" font-size="10.2" font-weight="700" fill="#1E293B">${escHtml(dstPorts)}</text>`;
       }
     }
 
@@ -1819,16 +1824,16 @@ function renderClusterTopology(site, grp) {
       const mt = 1 - t;
       const mx = mt*mt*mt*x1 + 3*mt*mt*t*(x1+dx) + 3*mt*t*t*(x2-dx) + t*t*t*x2;
       const my = mt*mt*mt*y1 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y2;
-      const pw = Math.max(34, st.label.length * 6.5 + 12);
+      const pw = Math.max(42, st.label.length * 7.8 + 16);
       pillsSvg.push(
-        `<rect x="${(mx-pw/2).toFixed(1)}" y="${(my-8.5).toFixed(1)}" width="${pw}" height="17" rx="8.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.3"/>` +
-        `<text x="${mx.toFixed(1)}" y="${(my+3.2).toFixed(1)}" ${fontFam} text-anchor="middle" font-size="9" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
+        `<rect x="${(mx-pw/2).toFixed(1)}" y="${(my-10.5).toFixed(1)}" width="${pw}" height="21" rx="10.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.4"/>` +
+        `<text x="${mx.toFixed(1)}" y="${(my+4).toFixed(1)}" ${fontFam} text-anchor="middle" font-size="11" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
       );
     }
   });
   svg += pillsSvg.join('');
 
-  // Draw Nodes (Exact QCLAB Visio/Canva Card Style)
+  // Draw Nodes (Exact QCLAB Visio/Canva Card Style with Larger Crisp Fonts!)
   tierCols.forEach(tc => {
     tc.items.forEach(n => {
       const p = pos[n.id];
@@ -1842,18 +1847,18 @@ function renderClusterTopology(site, grp) {
         ? `${n.ip || '-'}  •  Peak ${n.mi}%`
         : (n.t === 'CPE' ? `${n.ip || '-'}${n.oltc ? ' • ' + n.oltc + ' OLT' : ''}` : (n.ip || '-'));
 
-      const bodyCenterY = p.y + 19 + (p.h - 19) / 2;
+      const bodyCenterY = p.y + 23 + (p.h - 23) / 2;
       svg += `
         <g class="svg-node ${isFocus ? 'selected' : ''}" data-nid="${esc(n.id)}" filter="url(#cardShadow)"
            onclick="inspectClusterNode('${esc(n.id)}')"
            ondblclick="jumpFromNode('${esc(n.id)}')">
-          <rect class="card-bg" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9"
-                fill="${vs.bg}" stroke="${isFocus ? '#0284C7' : vs.color}" stroke-width="${isFocus ? 2.6 : 1.8}"/>
-          <path d="M ${p.x+9} ${p.y} H ${p.x+p.w-9} Q ${p.x+p.w} ${p.y} ${p.x+p.w} ${p.y+9} V ${p.y+19} H ${p.x} V ${p.y+9} Q ${p.x} ${p.y} ${p.x+9} ${p.y} Z" fill="${vs.color}"/>
-          <text x="${p.x+9}" y="${p.y+13}" ${fontFam} fill="#FFFFFF" font-size="8.6" font-weight="700">${escHtml(trunc(vs.label, 28))}</text>
-          <text x="${p.x+p.w/2}" y="${(bodyCenterY-10).toFixed(1)}" ${fontFam} fill="#0F172A" font-size="11" font-weight="700" text-anchor="middle">${escHtml(trunc(n.id, 26))}</text>
-          <text x="${p.x+p.w/2}" y="${(bodyCenterY+4).toFixed(1)}" ${fontFam} fill="#475569" font-size="8.6" text-anchor="middle">${escHtml(trunc(lineSub, 34))}</text>
-          <text x="${p.x+p.w/2}" y="${(bodyCenterY+18).toFixed(1)}" ${fontFam} fill="${vs.color}" font-size="9.2" font-weight="700" text-anchor="middle">${escHtml(trunc(lineIp, 32))}</text>
+          <rect class="card-bg" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="10"
+                fill="${vs.bg}" stroke="${isFocus ? '#0284C7' : vs.color}" stroke-width="${isFocus ? 2.8 : 2}"/>
+          <path d="M ${p.x+10} ${p.y} H ${p.x+p.w-10} Q ${p.x+p.w} ${p.y} ${p.x+p.w} ${p.y+10} V ${p.y+23} H ${p.x} V ${p.y+10} Q ${p.x} ${p.y} ${p.x+10} ${p.y} Z" fill="${vs.color}"/>
+          <text x="${p.x+10}" y="${p.y+15.5}" ${fontFam} fill="#FFFFFF" font-size="10.5" font-weight="700">${escHtml(trunc(vs.label, 28))}</text>
+          <text x="${p.x+p.w/2}" y="${(bodyCenterY-12).toFixed(1)}" ${fontFam} fill="#1E293B" font-size="13.2" font-weight="700" text-anchor="middle">${escHtml(trunc(n.id, 25))}</text>
+          <text x="${p.x+p.w/2}" y="${(bodyCenterY+5).toFixed(1)}" ${fontFam} fill="#475569" font-size="10.8" text-anchor="middle">${escHtml(trunc(lineSub, 34))}</text>
+          <text x="${p.x+p.w/2}" y="${(bodyCenterY+22).toFixed(1)}" ${fontFam} fill="${vs.color}" font-size="11.5" font-weight="700" text-anchor="middle">${escHtml(trunc(lineIp, 32))}</text>
         </g>
       `;
     });
@@ -1901,8 +1906,8 @@ function renderRingsDrawer(site, cpes, grp) {
         </div>
         ${nodes.map(c => `
           <div class="cpe-row" onclick="openSite('${esc(c.a)}','CPE','${esc(c.id)}','${esc(grp.group_key)}')">
-            <span><strong>H${c.hop||'-'}</strong> <span style="color:#67e8f9;">${escHtml(c.id)}</span></span>
-            <span style="color:${c.oltc>0?'#34d399':'var(--muted)'};font-weight:${c.oltc>0?700:400};">${c.oltc>0 ? c.oltc+' OLT' : escHtml(c.m||'')}</span>
+            <span><strong>H${c.hop||'-'}</strong> <span style="color:#0369A1;font-weight:700;">${escHtml(c.id)}</span></span>
+            <span style="color:${c.oltc>0?'#047857':'var(--muted)'};font-weight:${c.oltc>0?700:400};">${c.oltc>0 ? c.oltc+' OLT' : escHtml(c.m||'')}</span>
           </div>
         `).join('')}
       </div>
@@ -1937,18 +1942,18 @@ function inspectClusterNode(devId) {
   let extraKv = '';
   if (n.t === 'OLT') {
     extraKv = `
-      <div class="k">OLT Type</div><div class="v">${escHtml(n.ot || '-')} ${n.ch >= 2 ? `<span class="badge" style="background:#881337;color:#fda4af;">Cascade Hop ${n.ch}</span>` : '(Direct Hop 1)'}</div>
+      <div class="k">OLT Type</div><div class="v">${escHtml(n.ot || '-')} ${n.ch >= 2 ? `<span class="badge" style="background:#FFE4E6;color:#BE123C;border:1px solid #FDA4AF;">Cascade Hop ${n.ch}</span>` : '(Direct Hop 1)'}</div>
       <div class="k">PON Used</div><div class="v">${n.pu} / ${n.pt} ports</div>
-      <div class="k">ONU Count</div><div class="v" style="color:#34d399;font-weight:700;">${(n.onu||0).toLocaleString()}</div>
+      <div class="k">ONU Count</div><div class="v" style="color:#047857;font-weight:700;">${(n.onu||0).toLocaleString()}</div>
       <div class="k">Peak Util</div><div class="v">In ${n.mi}% / Out ${n.mo}%</div>
       ${n.pcpe ? `<div class="k">Parent CPE</div><div class="v">${escHtml(n.pcpe)}</div>` : ''}
-      ${n.polt ? `<div class="k">OLT ตัวแม่</div><div class="v" style="color:#fda4af;">${escHtml(n.polt)}</div>` : ''}
+      ${n.polt ? `<div class="k">OLT ตัวแม่</div><div class="v" style="color:#BE123C;font-weight:700;">${escHtml(n.polt)}</div>` : ''}
     `;
   } else if (n.t === 'CPE') {
     extraKv = `
       <div class="k">Ring / Hop</div><div class="v">${escHtml(n.rg || '-')} (${escHtml(n.rgt || '-')}, Hop ${n.hop || '-'})</div>
-      <div class="k">A / B Homing</div><div class="v" style="font-size:11px;">${escHtml(n.ah || '-')}<br>${escHtml(n.bh || '-')}</div>
-      <div class="k">Attached OLTs</div><div class="v" style="color:#34d399;font-weight:700;">${n.oltc || 0}</div>
+      <div class="k">A / B Homing</div><div class="v" style="font-size:12px;">${escHtml(n.ah || '-')}<br>${escHtml(n.bh || '-')}</div>
+      <div class="k">Attached OLTs</div><div class="v" style="color:#047857;font-weight:700;">${n.oltc || 0}</div>
     `;
   }
   if (n.svc && Object.keys(n.svc).length) {
@@ -1975,7 +1980,7 @@ function inspectClusterNode(devId) {
           ${myLinks.slice(0, 60).map(l => `
             <tr class="click-row" onclick="inspectClusterNode('${esc(l.dst)}')">
               <td>${escHtml(l.lp || '-')}</td>
-              <td style="color:#67e8f9;font-weight:600;">${escHtml(l.dst)}</td>
+              <td style="color:#0369A1;font-weight:700;">${escHtml(l.dst)}</td>
               <td>${escHtml(l.rp || '-')}</td>
               <td>${escHtml(l.sp || '-')}</td>
             </tr>`).join('')}
@@ -2054,12 +2059,15 @@ function fitCanvas() {
   const vp = document.getElementById('canvas-viewport');
   const vw = Math.max(300, vp.clientWidth), vh = Math.max(300, vp.clientHeight);
   const bw = STATE.contentBounds.w, bh = STATE.contentBounds.h;
-  const k = Math.min(1.15, Math.min((vw - 24) / bw, (vh - 24) / bh));
+  const k = Math.min(1.45, Math.min((vw - 16) / bw, (vh - 16) / bh));
   STATE.tf.k = Math.max(0.25, k);
   STATE.tf.x = (vw - bw * STATE.tf.k) / 2;
-  STATE.tf.y = Math.max(10, (vh - bh * STATE.tf.k) / 2);
+  STATE.tf.y = Math.max(6, (vh - bh * STATE.tf.k) / 2);
   applySvgTransform();
 }
+window.addEventListener('resize', () => {
+  if (STATE.view === 'site' && !STATE.printMode) fitCanvas();
+});
 
 function exportTopologyPDF() {
   const bw = STATE.contentBounds.w, bh = STATE.contentBounds.h;
@@ -2082,41 +2090,42 @@ function exportTopologyPDF() {
   html, body {
     width: 420mm; height: 297mm; overflow: hidden;
     font-family: 'Tahoma', 'Noto Sans Thai', 'Thonburi', sans-serif;
-    background: #F8FAFC;
+    background: #FFFDF2;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
     display: flex; flex-direction: column;
   }
   .hdr {
-    height: 15mm; background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
-    color: #FFFFFF; padding: 0 10mm;
+    height: 16mm; background: linear-gradient(90deg, #FEF9C3 0%, #FEF3C7 100%);
+    border-bottom: 2px solid #D97706;
+    color: #1E293B; padding: 0 10mm;
     display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
   }
-  .hdr-title { font-size: 16pt; font-weight: 700; letter-spacing: 0.3px; }
-  .hdr-sub { font-size: 9pt; color: #CBD5E1; margin-top: 1mm; }
+  .hdr-title { font-size: 18pt; font-weight: 800; letter-spacing: 0.2px; color: #1E293B; }
+  .hdr-sub { font-size: 9.5pt; color: #713F12; margin-top: 1mm; font-weight: 600; }
   .asof {
-    background: rgba(14,165,233,0.16); border: 1px solid #38BDF8;
+    background: #FFFFFF; border: 1.5px solid #D97706;
     border-radius: 6px; padding: 2mm 5mm; text-align: center;
   }
-  .asof-l { font-size: 7pt; color: #94A3B8; letter-spacing: 0.6px; }
-  .asof-v { font-size: 10pt; font-weight: 700; color: #38BDF8; }
+  .asof-l { font-size: 7.5pt; color: #92400E; letter-spacing: 0.6px; font-weight: 700; }
+  .asof-v { font-size: 11pt; font-weight: 800; color: #B45309; }
   .stage {
     flex: 1; display: flex; align-items: center; justify-content: center; padding: 4mm 6mm;
-    background-color: #F8FAFC;
-    background-image: radial-gradient(#CBD5E1 0.85px, transparent 0.85px);
+    background-color: #FFFDF2;
+    background-image: radial-gradient(#DFD5B0 0.9px, transparent 0.9px);
     background-size: 18px 18px; overflow: hidden;
   }
   .stage svg { max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
   .ftr {
-    height: 12mm; background: #FFFFFF; border-top: 1px solid #CBD5E1;
+    height: 12mm; background: #FFFBEB; border-top: 1.5px solid #E5D49B;
     padding: 0 10mm; display: flex; align-items: center; justify-content: space-between;
-    font-size: 8.5pt; color: #334155; flex-shrink: 0;
+    font-size: 9pt; color: #334155; flex-shrink: 0;
   }
   .leg { display: flex; align-items: center; gap: 12px; }
-  .leg span { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .leg span { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
   .ln10 { width: 24px; border-top: 2px solid #334155; }
   .ln20 { width: 24px; border-top: 2.8px solid #1D4ED8; }
   .ln1  { width: 24px; border-top: 2px dashed #EA580C; }
-  .vp { padding: 2px 7px; border-radius: 4px; color: #fff; font-size: 7.5pt; font-weight: 700; }
+  .vp { padding: 2px 8px; border-radius: 4px; color: #fff; font-size: 8pt; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -2142,7 +2151,7 @@ function exportTopologyPDF() {
       <span><i class="ln1"></i> 1G Link</span>
     </div>
     <div class="leg">
-      <span class="vp" style="background:#0F172A">CORE / AGN / RN</span>
+      <span class="vp" style="background:#4338CA">CORE / AGN / RN</span>
       <span class="vp" style="background:#1D4ED8">AN / PN</span>
       <span class="vp" style="background:#0F766E">DN / SUB-AN</span>
       <span class="vp" style="background:#CC3311">HUAWEI</span>
