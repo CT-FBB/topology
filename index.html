@@ -507,10 +507,11 @@ table.mini-tbl tr.click-row:hover { background: #FFFBEB; }
 
 </main>
 
-<!-- Data Scripts (7 flat files total — works on file:// AND GitHub Pages!) -->
-<script src="catalog.js"></script>
-<script src="cpe_index.js"></script>
+<!-- Data Scripts (7 flat files total — cache-busted for GitHub Pages!) -->
+<script src="catalog.js?v=202701021118"></script>
+<script src="cpe_index.js?v=202701021118"></script>
 <script>
+const ASSET_VER = '202701021118';
 // ═══════════════════════════════════════════════════════════════════════════
 // STATE & JSONP GROUP LOADER
 // ═══════════════════════════════════════════════════════════════════════════
@@ -554,7 +555,7 @@ function ensureShard(shardName) {
     SHARD_WAITERS[shardName].push(resolve);
     if (SHARD_WAITERS[shardName].length === 1) {
       const s = document.createElement('script');
-      s.src = shardName;
+      s.src = shardName + '?v=' + ASSET_VER;
       s.onerror = () => reject(new Error('Failed to load shard: ' + shardName));
       document.head.appendChild(s);
     }
@@ -1587,70 +1588,178 @@ function renderClusterTopology(site, grp) {
       });
     });
   } else if (site.tier === 'CPE') {
-    // Focus on specific CPE + its Ring peers + upstream + attached OLTs & Cascade OLTs
+    // ── FULL CLOSED-LOOP CPE RING VIEW ──────────────────────────────────────
+    // Discover EVERY CPE in this Ring + ALL endpoint DNs/ANs/PNs + ALL OLTs on the Ring!
     const focus = nodeMap[site.code];
     if (focus) {
-      visibleIds.add(focus.id);
-      // Ring peers (same ring_id, up to 12 nodes)
+      let ringCpes = [];
       if (focus.rg) {
-        allNodes.filter(n => n.t === 'CPE' && n.rg === focus.rg).slice(0, 12).forEach(n => visibleIds.add(n.id));
+        ringCpes = allNodes.filter(n => n.t === 'CPE' && n.rg === focus.rg);
+      } else {
+        // Fallback: BFS walk along CPE<->CPE edges (up to 16 hops)
+        const visC = new Set([focus.id]);
+        const qC = [focus.id];
+        while (qC.length && visC.size < 16) {
+          const u = qC.shift();
+          ringCpes.push(nodeMap[u]);
+          (gAdj[u] || []).forEach(e => {
+            if (nodeMap[e.dst]?.t === 'CPE' && !visC.has(e.dst)) {
+              visC.add(e.dst); qC.push(e.dst);
+            }
+          });
+        }
       }
-      // Upstream DN/AN/PN/AGN/RN
-      if (focus.dn) allNodes.filter(n => n.t === 'DN' && n.sc === focus.dn).forEach(n => visibleIds.add(n.id));
-      allNodes.filter(n => ['AN','PN','AGN','RN'].includes(n.t)).slice(0, 6).forEach(n => visibleIds.add(n.id));
-      // Direct attached OLTs & Cascade child OLTs
-      const attachedOlts = allNodes.filter(o => isOltAllowed(o) && (o.pcpe === focus.id || (gAdj[focus.id]||[]).some(e => e.dst === o.id)));
-      attachedOlts.forEach(o => {
-        visibleIds.add(o.id);
-        allNodes.filter(c => isOltAllowed(c) && c.polt === o.id).forEach(c => visibleIds.add(c.id));
+      if (!ringCpes.some(c => c.id === focus.id)) ringCpes.push(focus);
+      ringCpes.forEach(c => visibleIds.add(c.id));
+      cpeListForDrawer = ringCpes;
+
+      // For EVERY CPE in the Ring, find ALL directly connected DNs / Sub-ANs / ANs / PNs (both endpoints of loop!)
+      const ringDnIds = new Set();
+      const ringMidIds = new Set();
+      ringCpes.forEach(c => {
+        (gAdj[c.id] || []).forEach(e => {
+          const dt = nodeMap[e.dst]?.t;
+          if (dt === 'DN' || dt === 'Sub-AN') ringDnIds.add(e.dst);
+          if (dt === 'AN' || dt === 'PN') ringMidIds.add(e.dst);
+        });
+        [c.ah, c.bh].forEach(h => {
+          if (!h || !nodeMap[h]) return;
+          if (nodeMap[h].t === 'DN' || nodeMap[h].t === 'Sub-AN') ringDnIds.add(h);
+          if (nodeMap[h].t === 'AN' || nodeMap[h].t === 'PN') ringMidIds.add(h);
+        });
+        if (c.dn) {
+          allNodes.filter(n => (n.t === 'DN' || n.t === 'Sub-AN') && (n.sc === c.dn || n.id === c.dn))
+            .forEach(n => ringDnIds.add(n.id));
+        }
+        // ALL OLTs attached to ANY CPE in this Ring (+ Cascade children)
+        allNodes.filter(o => isOltAllowed(o) && (o.pcpe === c.id || (gAdj[c.id]||[]).some(e => e.dst === o.id)))
+          .forEach(o => {
+            visibleIds.add(o.id);
+            allNodes.filter(ch => isOltAllowed(ch) && ch.polt === o.id).forEach(ch => visibleIds.add(ch.id));
+          });
       });
+      ringDnIds.forEach(id => visibleIds.add(id));
+
+      // Only include AN/PN & AGN/RN on CPE Ring view if directly connected by a live link (no floating unlinked boxes!)
+      ringDnIds.forEach(dnId => {
+        (gAdj[dnId] || []).forEach(e => {
+          if (['AN','PN'].includes(nodeMap[e.dst]?.t)) ringMidIds.add(e.dst);
+        });
+      });
+      Array.from(ringMidIds).slice(0, 4).forEach(id => visibleIds.add(id));
+
+      const ringTopIds = new Set();
+      ringMidIds.forEach(midId => {
+        (gAdj[midId] || []).forEach(e => {
+          if (['AGN','RN'].includes(nodeMap[e.dst]?.t)) ringTopIds.add(e.dst);
+        });
+      });
+      Array.from(ringTopIds).slice(0, 4).forEach(id => visibleIds.add(id));
     }
   } else if (site.tier === 'OLT') {
-    // Focus on End-to-End path for a single OLT!
+    // Focus on End-to-End path for a single OLT (including full CPE Ring loop if OLT is on a CPE Ring!)
     const focus = nodeMap[site.code];
     if (focus) {
       visibleIds.add(focus.id);
-      // Child cascade OLTs
       allNodes.filter(c => isOltAllowed(c) && c.polt === focus.id).forEach(c => visibleIds.add(c.id));
-      // Parent OLT if cascade
       if (focus.polt && nodeMap[focus.polt]) visibleIds.add(focus.polt);
-      // Direct uplink neighbors
       (gAdj[focus.id] || []).forEach(e => visibleIds.add(e.dst));
-      if (focus.pcpe && nodeMap[focus.pcpe]) {
-        visibleIds.add(focus.pcpe);
-        (gAdj[focus.pcpe] || []).forEach(e => {
-          if (['DN','PN','AN','Sub-AN'].includes(nodeMap[e.dst]?.t)) visibleIds.add(e.dst);
+
+      const parentCpe = focus.pcpe && nodeMap[focus.pcpe] ? nodeMap[focus.pcpe] : null;
+      if (parentCpe) {
+        const ringCpes = parentCpe.rg
+          ? allNodes.filter(n => n.t === 'CPE' && n.rg === parentCpe.rg)
+          : [parentCpe];
+        const ringDnIds = new Set();
+        const ringMidIds = new Set();
+        ringCpes.forEach(c => {
+          visibleIds.add(c.id);
+          (gAdj[c.id] || []).forEach(e => {
+            const dt = nodeMap[e.dst]?.t;
+            if (dt === 'DN' || dt === 'Sub-AN') ringDnIds.add(e.dst);
+            if (dt === 'AN' || dt === 'PN') ringMidIds.add(e.dst);
+          });
+          [c.ah, c.bh].forEach(h => {
+            if (!h || !nodeMap[h]) return;
+            if (nodeMap[h].t === 'DN' || nodeMap[h].t === 'Sub-AN') ringDnIds.add(h);
+            if (nodeMap[h].t === 'AN' || nodeMap[h].t === 'PN') ringMidIds.add(h);
+          });
+          if (c.dn) allNodes.filter(n => ['DN','Sub-AN'].includes(n.t) && n.sc === c.dn).forEach(n => ringDnIds.add(n.id));
         });
+        ringDnIds.forEach(id => visibleIds.add(id));
+        ringDnIds.forEach(dnId => (gAdj[dnId]||[]).forEach(e => {
+          if (['AN','PN'].includes(nodeMap[e.dst]?.t)) ringMidIds.add(e.dst);
+        }));
+        Array.from(ringMidIds).slice(0, 4).forEach(id => visibleIds.add(id));
+        ringMidIds.forEach(midId => (gAdj[midId]||[]).forEach(e => {
+          if (['AGN','RN'].includes(nodeMap[e.dst]?.t)) visibleIds.add(e.dst);
+        }));
+        cpeListForDrawer = ringCpes;
+      } else {
+        if (focus.dn) allNodes.filter(n => ['DN','Sub-AN'].includes(n.t) && (n.sc === focus.dn || n.id === focus.dn)).forEach(n => visibleIds.add(n.id));
+        allNodes.filter(n => ['AN','PN'].includes(n.t) && (!focus.an || n.sc === focus.an)).slice(0, 4).forEach(n => visibleIds.add(n.id));
+        allNodes.filter(n => ['AGN','RN'].includes(n.t)).slice(0, 4).forEach(n => visibleIds.add(n.id));
       }
-      if (focus.dn) allNodes.filter(n => ['DN','Sub-AN'].includes(n.t) && (n.sc === focus.dn || n.id === focus.dn)).forEach(n => visibleIds.add(n.id));
-      allNodes.filter(n => ['AN','PN','AGN','RN'].includes(n.t)).slice(0, 6).forEach(n => visibleIds.add(n.id));
     }
   }
 
   // Group visible nodes into clean horizontal tiers
+  const focusNode = nodeMap[site.code];
+  const ringNameTitle = (site.tier === 'CPE' && focusNode?.rg)
+    ? `TIER 4 — CPE RING: ${focusNode.rg}`
+    : ((site.tier === 'OLT' && focusNode?.pcpe && nodeMap[focusNode.pcpe]?.rg)
+        ? `TIER 4 — CPE RING: ${nodeMap[focusNode.pcpe].rg}`
+        : 'TIER 4 — CPE Access Switches');
+
   const TIER_ORDER = [
     { key: 'TOP',  label: site.area === 'BMA' ? 'TIER 1 — AGN (Aggregation Node)' : 'TIER 1 — RN (Regional Node)', match: n => ['AGN','RN'].includes(n.t) },
     { key: 'MID',  label: site.area === 'BMA' ? 'TIER 2 — AN (Access Node)' : 'TIER 2 — PN (Primary Node)', match: n => ['AN','PN'].includes(n.t) },
     { key: 'DIST', label: site.area === 'BMA' ? 'TIER 3 — Grooming / Sub-AN' : 'TIER 3 — DN (Distribution Node)', match: n => ['DN','Sub-AN'].includes(n.t) },
-    { key: 'CPE',  label: 'TIER 4 — CPE Access Switches', match: n => n.t === 'CPE' },
+    { key: 'CPE',  label: ringNameTitle, match: n => n.t === 'CPE' },
     { key: 'OLT',  label: 'TIER 5 — FTTH OLTs (Direct / Hop 1)', match: n => n.t === 'OLT' && (n.ch || 1) <= 1 },
     { key: 'CAS',  label: 'TIER 6 — Cascade OLTs (Hop 2 / Hop 3)', match: n => n.t === 'OLT' && (n.ch || 0) >= 2 }
   ];
 
-  // Keep only non-empty tiers
+  // Keep only non-empty tiers & sort smartly to avoid wire crossings in Ring views!
   const activeTiers = [];
   TIER_ORDER.forEach(tr => {
     let items = Array.from(visibleIds).map(id => nodeMap[id]).filter(Boolean).filter(tr.match);
-    // Deduplicate/sort cleanly
     items.sort((a,b) => (a.hop||0)-(b.hop||0) || a.id.localeCompare(b.id));
-    // Cap super-wide tiers on PN view cleanly with note
     if (items.length > 0) activeTiers.push({ ...tr, items });
   });
 
+  // Smart Ring Alignment: order DNs & OLTs by the Hop index of the CPE they connect to (zero crossing!)
+  const cpeTier = activeTiers.find(t => t.key === 'CPE');
+  if (cpeTier && cpeTier.items.length >= 2) {
+    const cpeRank = {};
+    cpeTier.items.forEach((c, i) => { cpeRank[c.id] = i; });
+    const avgCpeRank = (nid) => {
+      const ranks = [];
+      (gAdj[nid] || []).forEach(e => { if (cpeRank[e.dst] !== undefined) ranks.push(cpeRank[e.dst]); });
+      const n = nodeMap[nid];
+      if (n && n.pcpe && cpeRank[n.pcpe] !== undefined) ranks.push(cpeRank[n.pcpe]);
+      if (ranks.length === 0) return 999;
+      return ranks.reduce((a,b) => a+b, 0) / ranks.length;
+    };
+    const distTier = activeTiers.find(t => t.key === 'DIST');
+    if (distTier && distTier.items.length >= 2) {
+      distTier.items.sort((a,b) => avgCpeRank(a.id) - avgCpeRank(b.id) || a.id.localeCompare(b.id));
+    }
+    const oltTier = activeTiers.find(t => t.key === 'OLT');
+    if (oltTier && oltTier.items.length >= 2) {
+      oltTier.items.sort((a,b) => avgCpeRank(a.id) - avgCpeRank(b.id) || a.id.localeCompare(b.id));
+    }
+  }
+
   // Mini KPI header
-  const allClusterOlts = allNodes.filter(o => isOltAllowed(o) && (site.tier==='DN'||site.tier==='Sub-AN' ? o.dn===site.code : (site.tier==='CPE' ? o.pcpe===site.code : (site.tier==='OLT' ? o.id===site.code : true))));
+  const visibleOlts = Array.from(visibleIds).map(id => nodeMap[id]).filter(n => n && n.t === 'OLT');
+  const allClusterOlts = (site.tier === 'CPE' || site.tier === 'OLT')
+    ? visibleOlts
+    : allNodes.filter(o => isOltAllowed(o) && (site.tier==='DN'||site.tier==='Sub-AN' ? o.dn===site.code : true));
   const totalOnu = allClusterOlts.reduce((s, o) => s + (o.onu || 0), 0);
-  document.getElementById('canvas-title').textContent = `${site.tier}: ${site.code} (${site.area})`;
+  document.getElementById('canvas-title').textContent = (site.tier === 'CPE' && focusNode?.rg)
+    ? `${site.code} • Ring ${focusNode.rg} (${site.area})`
+    : `${site.tier}: ${site.code} (${site.area})`;
   document.getElementById('canvas-subtitle').textContent =
     `${isOltOnly ? 'Plane 2: OLT & SW Uplink Only' : 'Plane 1: All Technologies'} • แสดง ${visibleIds.size} อุปกรณ์บนผัง`;
   document.getElementById('site-mini-kpis').innerHTML = `
@@ -1679,11 +1788,14 @@ function renderClusterTopology(site, grp) {
     return baseCardH;
   };
 
-  // Measure column widths & heights
+  // Measure column widths & heights (generous gap for CPE Ring hops so vertical connectors + port labels fit cleanly!)
+  const isRingView = (site.tier === 'CPE' || (site.tier === 'OLT' && cpeTier && cpeTier.items.length >= 2));
   const tierCols = activeTiers.map(tr => {
-    const subCols = Math.ceil(tr.items.length / maxPerSubCol);
+    const subCols = (isRingView && tr.key === 'CPE') ? 1 : Math.ceil(tr.items.length / maxPerSubCol);
     const rows = Math.ceil(tr.items.length / subCols);
-    const colGapY = tr.items.length <= 3 ? 48 : (tr.items.length <= 6 ? 24 : 18);
+    let colGapY = tr.items.length <= 3 ? 48 : (tr.items.length <= 6 ? 24 : 18);
+    if (isRingView && tr.key === 'CPE') colGapY = 58;
+    if (isRingView && tr.key === 'DIST' && tr.items.length === 2) colGapY = 180;
     const boxW = subCols * cardW + (subCols - 1) * subColGapX + 42;
     let stackH = 0;
     for (let sc = 0; sc < subCols; sc++) {
@@ -1744,18 +1856,38 @@ function renderClusterTopology(site, grp) {
     svg += `<text x="${gb.x + gb.w - 14}" y="${gb.y + 23}" ${fontFam} text-anchor="end" font-size="12.5" font-weight="700" fill="${gp.text}">${escHtml(gb.label)}</text>`;
   });
 
-  // Aggregate parallel edges between same node pairs
-  const pairEdges = {};
+  // Aggregate parallel edges between same node pairs & merge complementary half-edges ((ap,'') + ('',bp) -> (ap,bp))!
+  const pairEdgesRaw = {};
   edges.forEach(e => {
     if (!pos[e.a] || !pos[e.b]) return;
     const pa = pos[e.a], pb = pos[e.b];
-    // Canonical left -> right ordering
-    let src = e.a, dst = e.b, sp = e.ap, dp = e.bp;
+    let src = e.a, dst = e.b, sp = e.ap || '', dp = e.bp || '';
     if (pa.x > pb.x || (pa.x === pb.x && pa.y > pb.y)) {
-      src = e.b; dst = e.a; sp = e.bp; dp = e.ap;
+      src = e.b; dst = e.a; sp = e.bp || ''; dp = e.ap || '';
     }
     const k = `${src}||${dst}`;
-    (pairEdges[k] = pairEdges[k] || []).push({ src, dst, sp, dp, spd: e.sp });
+    (pairEdgesRaw[k] = pairEdgesRaw[k] || []).push({ src, dst, sp, dp, spd: e.sp || '' });
+  });
+
+  const pairEdges = {};
+  Object.entries(pairEdgesRaw).forEach(([k, list]) => {
+    const both = list.filter(x => x.sp && x.dp);
+    const onlyS = list.filter(x => x.sp && !x.dp);
+    const onlyD = list.filter(x => !x.sp && x.dp);
+    const neither = list.filter(x => !x.sp && !x.dp);
+    const merged = [...both];
+    const pairs = Math.min(onlyS.length, onlyD.length);
+    for (let i = 0; i < pairs; i++) {
+      merged.push({
+        src: onlyS[i].src, dst: onlyS[i].dst,
+        sp: onlyS[i].sp, dp: onlyD[i].dp,
+        spd: onlyS[i].spd || onlyD[i].spd
+      });
+    }
+    for (let i = pairs; i < onlyS.length; i++) merged.push(onlyS[i]);
+    for (let i = pairs; i < onlyD.length; i++) merged.push(onlyD[i]);
+    if (merged.length === 0 && neither.length > 0) merged.push(neither[0]);
+    pairEdges[k] = merged;
   });
 
   // Count fan-out / fan-in per node to stagger anchor points cleanly (like QCLAB!)
@@ -1779,17 +1911,34 @@ function renderClusterTopology(site, grp) {
     const dstPorts = summarizePorts(list.map(x => x.dp));
 
     if (Math.abs(ps.x - pd.x) < 10) {
-      // Same-column vertical link (e.g. AN-EKC21-1 <-> AN-EKC21-2 ICL!)
+      // Same-column vertical link (ICL between AN-1/AN-2 OR Ring Hop H1->H2->H3->H4->H5!)
       const top = ps.y < pd.y ? ps : pd;
       const bot = ps.y < pd.y ? pd : ps;
+      const topPort = ps.y < pd.y ? srcPorts : dstPorts;
+      const botPort = ps.y < pd.y ? dstPorts : srcPorts;
       const x = top.cx, y1 = top.y + top.h, y2 = bot.y;
-      svg += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash}/>`;
-      const my = (y1 + y2) / 2;
-      const pw = Math.max(46, st.label.length * 8 + 16);
-      pillsSvg.push(
-        `<rect x="${x-pw/2}" y="${my-10.5}" width="${pw}" height="21" rx="10.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.4"/>` +
-        `<text x="${x}" y="${my+4}" ${fontFam} text-anchor="middle" font-size="11" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
-      );
+      const gap = y2 - y1;
+      if (gap > 110) {
+        // Non-adjacent vertical link in same column: arc gracefully along left edge so it doesn't cross middle cards
+        const arcX = top.x - 28;
+        svg += `<path d="M ${top.x} ${top.cy} C ${arcX} ${top.cy}, ${arcX} ${bot.cy}, ${bot.x} ${bot.cy}" fill="none" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash}/>`;
+        const my = (top.cy + bot.cy) / 2;
+        const pw = Math.max(42, st.label.length * 7.8 + 14);
+        pillsSvg.push(
+          `<rect x="${arcX-pw/2}" y="${my-10}" width="${pw}" height="20" rx="10" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.4"/>` +
+          `<text x="${arcX}" y="${my+3.8}" ${fontFam} text-anchor="middle" font-size="10.5" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
+        );
+      } else {
+        svg += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash}/>`;
+        if (topPort) svg += `<text x="${x+8}" y="${y1+12}" ${fontFam} font-size="10" font-weight="700" fill="#1E293B">${escHtml(topPort)}</text>`;
+        if (botPort) svg += `<text x="${x+8}" y="${y2-5}" ${fontFam} font-size="10" font-weight="700" fill="#1E293B">${escHtml(botPort)}</text>`;
+        const my = (y1 + y2) / 2;
+        const pw = Math.max(46, st.label.length * 8 + 16);
+        pillsSvg.push(
+          `<rect x="${x-pw/2}" y="${my-10.5}" width="${pw}" height="21" rx="10.5" fill="${st.pillFill}" stroke="${st.pillStroke}" stroke-width="1.4"/>` +
+          `<text x="${x}" y="${my+4}" ${fontFam} text-anchor="middle" font-size="11" font-weight="700" fill="${st.pillTxt}">${escHtml(st.label)}</text>`
+        );
+      }
       return;
     }
 
@@ -1926,9 +2075,27 @@ function inspectClusterNode(devId) {
   if (!n) return;
   highlightSvgNode(devId);
 
-  const myLinks = (grp.edges || []).filter(e => e.a === devId || e.b === devId).map(e => {
+  // Merge complementary half-edges in Inspector table so each physical link shows both Local & Remote ports on 1 row!
+  const rawLinksByPeer = {};
+  (grp.edges || []).filter(e => e.a === devId || e.b === devId).forEach(e => {
     const isA = e.a === devId;
-    return { lp: isA ? e.ap : e.bp, dst: isA ? e.b : e.a, rp: isA ? e.bp : e.ap, sp: e.sp };
+    const dst = isA ? e.b : e.a;
+    const lp = (isA ? e.ap : e.bp) || '';
+    const rp = (isA ? e.bp : e.ap) || '';
+    (rawLinksByPeer[dst] = rawLinksByPeer[dst] || []).push({ lp, dst, rp, sp: e.sp || '' });
+  });
+  const myLinks = [];
+  Object.values(rawLinksByPeer).forEach(list => {
+    const both = list.filter(x => x.lp && x.rp);
+    const onlyL = list.filter(x => x.lp && !x.rp);
+    const onlyR = list.filter(x => !x.lp && x.rp);
+    const neither = list.filter(x => !x.lp && !x.rp);
+    myLinks.push(...both);
+    const p = Math.min(onlyL.length, onlyR.length);
+    for (let i = 0; i < p; i++) myLinks.push({ lp: onlyL[i].lp, dst: onlyL[i].dst, rp: onlyR[i].rp, sp: onlyL[i].sp || onlyR[i].sp });
+    for (let i = p; i < onlyL.length; i++) myLinks.push(onlyL[i]);
+    for (let i = p; i < onlyR.length; i++) myLinks.push(onlyR[i]);
+    if (both.length === 0 && onlyL.length === 0 && onlyR.length === 0 && neither.length) myLinks.push(neither[0]);
   });
 
   const canJump = !(STATE.currentSite.code === n.id || STATE.currentSite.code === n.sc);
